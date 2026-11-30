@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-+XuzzrxZwGJV1TeMsHII8kQMq5YLNXnXaOTQFQlfNg4=' 'sha256-a0T6JBBdtIeCmKi5Gv9v7YywWYEP/fQKAG9DTfeCuMM=' 'sha256-uxJVOBxREIVCwTubO+4Cx0+G+/JM/aipZ14mqRCcB9U='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-+XuzzrxZwGJV1TeMsHII8kQMq5YLNXnXaOTQFQlfNg4=' 'sha256-a0T6JBBdtIeCmKi5Gv9v7YywWYEP/fQKAG9DTfeCuMM=' 'sha256-ZvUZBtWAaI7Y+i+pgeWovRJ65Gdw0h2tGCtg8vmaiq0='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ANMY N2P Warehouse Management System</title>
@@ -3639,7 +3639,7 @@ try{var sh0=parseFloat(localStorage.getItem("n2p-shift")||window.SHIFT_HOURS||8)
 function lotKey(v){return String(v||"").trim().toUpperCase().replace(/\s+/g,"");}
 function lotHash(p){return "lsx-"+encodeURIComponent(lotKey(p));}
 function lotSlips(k){var jl={};jobs.forEach(function(j){if(j.status!=="CANCEL"&&lotKey(j.prodLot)===k)jl[j.id]=1;});return Array.from(slips.values()).filter(function(s){return lotKey(s.prodLot)===k||(s.job&&jl[s.job]);}).sort(function(a,b){return a.createdAt<b.createdAt?-1:1;});}
-var CLIENT_VER="2026-11-30.30",srvVer=null,moldWarn="";
+var CLIENT_VER="2026-11-30.31",srvVer=null,moldWarn="";
 function sheetWarn(){return moldWarn?'<section class="card" style="border-color:var(--crit)"><h2>Sheet Khuôn đang lệch cột</h2><p>'+esc(moldWarn)+'</p><p class="hint">Danh sách khuôn tạm thời trống cho tới khi sửa xong. Dữ liệu trong sheet không bị xóa.</p></section>':"";}
 function verWarn(){
   if(memMode||srvVer===null||["QL","KT","QLSX","KH"].indexOf(myRole)<0)return "";
@@ -4476,6 +4476,7 @@ function journalHtml(){
         if(!c)return null;
         var k=lotKey(c.lot),ss=lotSlips(k).filter(function(s){return samePart(s.partCode,g.part);}),rl=[],ml=[];
         ss.forEach(function(s){s.lines.forEach(function(l){var bg=l.bagId&&bags.get(l.bagId),isM=bg?bg.kind==="MAT":l.cls==="VT",arr=isM?ml:rl;if(arr.indexOf(l.lotNo)<0)arr.push(l.lotNo);});});
+        carryLots(k).forEach(function(x){var arr=x.isM?ml:rl,tx=x.lotNo+" (dư từ lot "+x.from+")";if(arr.indexOf(x.lotNo)<0&&arr.indexOf(tx)<0)arr.push(tx);});
         var all=liveOuts().filter(function(o){return lotKey(o.prodLot)===k&&samePart(o.part,g.part);}).sort(function(x,y){return x.at<y.at?-1:1;});
         var outs=c.outs.slice().sort(function(x,y){return x.at<y.at?-1:1;}),first=outs[0],before=0,boxBefore=0,upto=0;
         all.forEach(function(o){if(first&&o.at<first.at){before+=o.ok;boxBefore+=o.boxes;}if(!outs.length||o.at<=outs[outs.length-1].at)upto+=o.ok;});
@@ -6369,6 +6370,17 @@ function fifoCalc(){
     else if(e.type==="COUNT"){n=Math.max(0,tot-e.q);for(i=0;i<live.length&&n>1e-6;i++){r=live[i];t=Math.min(r.left,n);r.left-=t;n-=t;}}   /* kiểm đếm thấy ít hơn: coi như phần cũ nhất đã hết */
   });
   fifoMemo={uses:uses,recs:recs};fifoAt=Date.now();return fifoMemo;
+}
+/* lot nhựa, vật tư mà lot k dùng tiếp từ phần dư của lot trước (theo FIFO), để điền vào nhật ký sản xuất */
+function carryLots(k){
+  var f,out=[],seen={};try{f=fifoCalc();}catch(e){return out;}
+  f.uses.forEach(function(u){
+    if(u.lot!==k||!u.r.lot||u.r.lot===k||!(u.q>(u.r.unit==="pcs"?0.5:0.05)))return;
+    var id=u.r.lotNo+"|"+u.r.lot;if(seen[id])return;seen[id]=1;
+    var l=u.r.s.lines[u.r.i]||{},bg=l.bagId&&bags.get(l.bagId);
+    out.push({lotNo:u.r.lotNo,from:u.r.lot,isM:bg?bg.kind==="MAT":l.cls==="VT"});
+  });
+  return out;
 }
 function carryCard(k){
   if(!lsCan()&&myRole!=="HT")return "";
