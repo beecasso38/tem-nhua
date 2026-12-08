@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-+XuzzrxZwGJV1TeMsHII8kQMq5YLNXnXaOTQFQlfNg4=' 'sha256-a0T6JBBdtIeCmKi5Gv9v7YywWYEP/fQKAG9DTfeCuMM=' 'sha256-pl2X7YW+b9FpoCMFzJXW0cU7OtnBPUjnVXcZ42PTi7U='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-+XuzzrxZwGJV1TeMsHII8kQMq5YLNXnXaOTQFQlfNg4=' 'sha256-a0T6JBBdtIeCmKi5Gv9v7YywWYEP/fQKAG9DTfeCuMM=' 'sha256-P2+zFtxgv9XKnk0YSnYHFd/KuZoy5gX5DJAY33wXYOA='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ANMY N2P Warehouse Management System</title>
@@ -3653,7 +3653,7 @@ try{var sh0=parseFloat(localStorage.getItem("n2p-shift")||window.SHIFT_HOURS||8)
 function lotKey(v){return String(v||"").trim().toUpperCase().replace(/\s+/g,"");}
 function lotHash(p){return "lsx-"+encodeURIComponent(lotKey(p));}
 function lotSlips(k){var jl={};jobs.forEach(function(j){if(j.status!=="CANCEL"&&lotKey(j.prodLot)===k)jl[j.id]=1;});return Array.from(slips.values()).filter(function(s){return lotKey(s.prodLot)===k||(s.job&&jl[s.job]);}).sort(function(a,b){return a.createdAt<b.createdAt?-1:1;});}
-var CLIENT_VER="2026-12-08.45",srvVer=null,moldWarn="";
+var CLIENT_VER="2026-12-08.46",srvVer=null,moldWarn="";
 function sheetWarn(){return moldWarn?'<section class="card" style="border-color:var(--crit)"><h2>Sheet Khuôn đang lệch cột</h2><p>'+esc(moldWarn)+'</p><p class="hint">Danh sách khuôn tạm thời trống cho tới khi sửa xong. Dữ liệu trong sheet không bị xóa.</p></section>':"";}
 function verWarn(){
   if(memMode||srvVer===null||["QL","KT","QLSX","KH"].indexOf(myRole)<0)return "";
@@ -7138,7 +7138,7 @@ function sxCanvas(m,r,f,i,n){
   x.font=F(400,30);x.fillText("SỐ LƯỢNG / QUANTITY",60,742);x.fillText("THÙNG SỐ / BOX NO",760,742);
   if(qty>0){x.font=F(800,104);x.fillText(fmtN(qty)+" pcs",56,850);}
   else{x.lineWidth=4;x.beginPath();x.moveTo(60,850);x.lineTo(520,850);x.stroke();x.font=F(700,56);x.fillText("pcs",540,850);}
-  x.font=F(800,104);x.fillText(i+"/"+n,756,850);
+  x.lineWidth=4;x.beginPath();x.moveTo(760,850);x.lineTo(1180,850);x.stroke();
   x.font=F(400,30);x.fillText("CÔNG NHÂN ĐỨNG MÁY / OPERATOR (ghi tay)",60,930);
   x.lineWidth=4;x.beginPath();x.moveTo(60,1060);x.lineTo(1190,1060);x.stroke();
   x.font=F(400,24);x.fillText((window.APP_NAME||"AN MY N2P VINA")+" · in "+fmtDate(new Date().toISOString())+" · 1 tem dán 1 thùng",60,1195);
@@ -7190,7 +7190,7 @@ function sxCard(m){
   var r=sxRun(m);if(!r||!String(r.part||"").trim())return "";
   var f=sxState(m);if(f.qty==null)f.qty="";
   return '<section class="card" id="sx-card"><div class="row" style="justify-content:space-between"><h2>Tem tạm tại máy</h2><button type="button" class="btn" data-act="sx-print">In tem tạm</button></div>'+
-    '<p class="hint">Tem tạm in trên giấy <b>A4 '+(TEM_LAYOUT[temPer()][0]==="portrait"?"dọc":"ngang")+', mỗi trang '+temPer()+' tem</b>, mỗi thùng dán một tem: lot SX, mã hàng, ca, ngày, máy, <b>số lượng</b>, thùng số, mã QR của lot, dòng ghi tay tên công nhân và hai ô đóng mộc <b>QC PASS</b> / <b>NG</b>. Tem xuất hàng do Kế hoạch in ở trang <a href="#xuat-hang">Xuất hàng</a>.</p>'+
+    '<p class="hint">Tem tạm in trên giấy <b>A4 '+(TEM_LAYOUT[temPer()][0]==="portrait"?"dọc":"ngang")+', mỗi trang '+temPer()+' tem</b>, mỗi thùng dán một tem: lot SX, mã hàng, ca, ngày, máy, <b>số lượng</b>, ô thùng số để trống cho công nhân ghi tay, mã QR của lot, dòng ghi tay tên công nhân và hai ô đóng mộc <b>QC PASS</b> / <b>NG</b>. Tem xuất hàng do Kế hoạch in ở trang <a href="#xuat-hang">Xuất hàng</a>.</p>'+
     '<div class="grid"><label class="f">Hàng của công ty nào<select data-sx="prefix">'+["AM","NL"].map(function(p){return '<option value="'+p+'"'+(f.prefix===p?" selected":"")+'>Hàng '+p+'</option>';}).join("")+'</select></label>'+
     '<label class="f">Ngày sản xuất<input data-sx="date" type="date" value="'+esc(f.date)+'"></label>'+
     '<label class="f">Ca<select data-sx="night"><option value="0"'+(f.night?"":" selected")+'>Ca ngày</option><option value="1"'+(f.night?" selected":"")+'>Ca đêm</option></select></label>'+
