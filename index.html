@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-+XuzzrxZwGJV1TeMsHII8kQMq5YLNXnXaOTQFQlfNg4=' 'sha256-a0T6JBBdtIeCmKi5Gv9v7YywWYEP/fQKAG9DTfeCuMM=' 'sha256-Hy7x7UlNiVv9hMihiCR+YMve8Mq1DawWNDxvWF7BJUE='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-+XuzzrxZwGJV1TeMsHII8kQMq5YLNXnXaOTQFQlfNg4=' 'sha256-a0T6JBBdtIeCmKi5Gv9v7YywWYEP/fQKAG9DTfeCuMM=' 'sha256-pl2X7YW+b9FpoCMFzJXW0cU7OtnBPUjnVXcZ42PTi7U='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ANMY N2P Warehouse Management System</title>
@@ -3653,7 +3653,7 @@ try{var sh0=parseFloat(localStorage.getItem("n2p-shift")||window.SHIFT_HOURS||8)
 function lotKey(v){return String(v||"").trim().toUpperCase().replace(/\s+/g,"");}
 function lotHash(p){return "lsx-"+encodeURIComponent(lotKey(p));}
 function lotSlips(k){var jl={};jobs.forEach(function(j){if(j.status!=="CANCEL"&&lotKey(j.prodLot)===k)jl[j.id]=1;});return Array.from(slips.values()).filter(function(s){return lotKey(s.prodLot)===k||(s.job&&jl[s.job]);}).sort(function(a,b){return a.createdAt<b.createdAt?-1:1;});}
-var CLIENT_VER="2026-12-08.44",srvVer=null,moldWarn="";
+var CLIENT_VER="2026-12-08.45",srvVer=null,moldWarn="";
 function sheetWarn(){return moldWarn?'<section class="card" style="border-color:var(--crit)"><h2>Sheet Khuôn đang lệch cột</h2><p>'+esc(moldWarn)+'</p><p class="hint">Danh sách khuôn tạm thời trống cho tới khi sửa xong. Dữ liệu trong sheet không bị xóa.</p></section>':"";}
 function verWarn(){
   if(memMode||srvVer===null||["QL","KT","QLSX","KH"].indexOf(myRole)<0)return "";
@@ -7153,7 +7153,24 @@ async function printSx(m){
   var r=sxRun(m);if(!r||!String(r.part||"").trim()){toast("Điền mã hàng cho máy "+m+" trước rồi mới in tem tạm.");return;}
   var f=sxState(m),n=Math.max(1,Math.min(100,Math.round(num(f.n)||1))),list=[];
   for(var i=1;i<=n;i++)list.push(sxCanvas(m,r,f,i,n));
-  return printA4x4(list);
+  return printTem(list);
+}
+/* tem tạm: số tem trên một trang A4 đặt ở config.js bằng dòng  window.TEM_TAM_MOI_TRANG = 6;  (nhận 1, 2, 4, 6, 8; mặc định 6) */
+var TEM_LAYOUT={1:["landscape",1,1],2:["portrait",1,2],4:["landscape",2,2],6:["portrait",2,3],8:["portrait",2,4]};
+function temPer(){var n=Number(window.TEM_TAM_MOI_TRANG)||6;return TEM_LAYOUT[n]?n:6;}
+async function printTem(list){
+  var per=temPer(),L=TEM_LAYOUT[per],W=L[0]==="portrait"?210:297,H=L[0]==="portrait"?297:210,cw=W/L[1],ch=(H-1)/L[2];
+  var box=$("#printbox");if(!box){box=document.createElement("div");box.id="printbox";document.body.appendChild(box);}
+  box.textContent="";var ims=[],pg=null;
+  list.forEach(function(cv,i){
+    if(i%per===0){pg=document.createElement("div");pg.className="pa4";box.appendChild(pg);}
+    var im=document.createElement("img");im.alt="";im.src=cv.toDataURL("image/png");pg.appendChild(im);ims.push(im);});
+  var old=$("#a5-page");if(old)old.remove();
+  var st=document.createElement("style");st.id="a5-page";st.textContent="@media print{@page{size:A4 "+L[0]+";margin:0}.pa4{display:flex;flex-wrap:wrap;align-content:flex-start;width:"+W+"mm;height:"+(H-1)+"mm;overflow:hidden;break-after:page;page-break-after:always}.pa4:last-child{break-after:auto;page-break-after:auto}.pa4 img{display:block;box-sizing:border-box;width:"+cw+"mm;height:"+ch+"mm;padding:3mm;object-fit:contain}}@media screen{.pa4{display:none}}";document.head.appendChild(st);
+  var done=function(){var e=$("#a5-page");if(e)e.remove();box.textContent="";window.removeEventListener("afterprint",done);};
+  window.addEventListener("afterprint",done);
+  await Promise.all(ims.map(function(im){return im.decode?im.decode().catch(function(){}):null;}));
+  try{window.print();}catch(e){done();toast("Trình duyệt này không mở được hộp thoại in.");}
 }
 /* tem tạm: một trang A4 ngang in 4 tem (2 x 2), mỗi tem 148,5 x 105 mm, cắt theo đường giữa trang */
 async function printA4x4(list){
@@ -7173,7 +7190,7 @@ function sxCard(m){
   var r=sxRun(m);if(!r||!String(r.part||"").trim())return "";
   var f=sxState(m);if(f.qty==null)f.qty="";
   return '<section class="card" id="sx-card"><div class="row" style="justify-content:space-between"><h2>Tem tạm tại máy</h2><button type="button" class="btn" data-act="sx-print">In tem tạm</button></div>'+
-    '<p class="hint">Tem tạm in trên giấy <b>A4 ngang, mỗi trang 4 tem</b> (cắt đôi theo hai đường giữa trang), mỗi thùng dán một tem: lot SX, mã hàng, ca, ngày, máy, <b>số lượng</b>, thùng số, mã QR của lot, dòng ghi tay tên công nhân và hai ô đóng mộc <b>QC PASS</b> / <b>NG</b>. Tem xuất hàng do Kế hoạch in ở trang <a href="#xuat-hang">Xuất hàng</a>.</p>'+
+    '<p class="hint">Tem tạm in trên giấy <b>A4 '+(TEM_LAYOUT[temPer()][0]==="portrait"?"dọc":"ngang")+', mỗi trang '+temPer()+' tem</b>, mỗi thùng dán một tem: lot SX, mã hàng, ca, ngày, máy, <b>số lượng</b>, thùng số, mã QR của lot, dòng ghi tay tên công nhân và hai ô đóng mộc <b>QC PASS</b> / <b>NG</b>. Tem xuất hàng do Kế hoạch in ở trang <a href="#xuat-hang">Xuất hàng</a>.</p>'+
     '<div class="grid"><label class="f">Hàng của công ty nào<select data-sx="prefix">'+["AM","NL"].map(function(p){return '<option value="'+p+'"'+(f.prefix===p?" selected":"")+'>Hàng '+p+'</option>';}).join("")+'</select></label>'+
     '<label class="f">Ngày sản xuất<input data-sx="date" type="date" value="'+esc(f.date)+'"></label>'+
     '<label class="f">Ca<select data-sx="night"><option value="0"'+(f.night?"":" selected")+'>Ca ngày</option><option value="1"'+(f.night?" selected":"")+'>Ca đêm</option></select></label>'+
