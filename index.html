@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-+XuzzrxZwGJV1TeMsHII8kQMq5YLNXnXaOTQFQlfNg4=' 'sha256-a0T6JBBdtIeCmKi5Gv9v7YywWYEP/fQKAG9DTfeCuMM=' 'sha256-yk46CLbm27QURxrpiuWs0ReGAgT0yraUKgoid6yXgtU='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-+XuzzrxZwGJV1TeMsHII8kQMq5YLNXnXaOTQFQlfNg4=' 'sha256-a0T6JBBdtIeCmKi5Gv9v7YywWYEP/fQKAG9DTfeCuMM=' 'sha256-KVVBI0GSCPGuIPGOT0mvrMgwgpLy+rWTG9Uv9LeHL/8='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ANMY N2P Warehouse Management System</title>
@@ -3653,7 +3653,7 @@ try{var sh0=parseFloat(localStorage.getItem("n2p-shift")||window.SHIFT_HOURS||8)
 function lotKey(v){return String(v||"").trim().toUpperCase().replace(/\s+/g,"");}
 function lotHash(p){return "lsx-"+encodeURIComponent(lotKey(p));}
 function lotSlips(k){var jl={};jobs.forEach(function(j){if(j.status!=="CANCEL"&&lotKey(j.prodLot)===k)jl[j.id]=1;});return Array.from(slips.values()).filter(function(s){return lotKey(s.prodLot)===k||(s.job&&jl[s.job]);}).sort(function(a,b){return a.createdAt<b.createdAt?-1:1;});}
-var CLIENT_VER="2026-12-09.54",srvVer=null,moldWarn="";
+var CLIENT_VER="2026-12-09.55",srvVer=null,moldWarn="";
 function sheetWarn(){return moldWarn?'<section class="card" style="border-color:var(--crit)"><h2>Sheet Khuôn đang lệch cột</h2><p>'+esc(moldWarn)+'</p><p class="hint">Danh sách khuôn tạm thời trống cho tới khi sửa xong. Dữ liệu trong sheet không bị xóa.</p></section>':"";}
 function verWarn(){
   if(memMode||srvVer===null||["QL","KT","QLSX","KH"].indexOf(myRole)<0)return "";
@@ -7796,7 +7796,7 @@ function bomTreeHtml(b){
     h+='<div class="scroll"><table><thead><tr><th>No.</th><th>Bậc</th><th>Tên chi tiết</th><th>Mã hàng</th><th class="n">SL</th><th>Loại</th><th>Khuôn</th><th>Máy</th></tr></thead><tbody>'+
       R.map(function(x){if(x.lv<=2)no++;
         var code=x.bom?'<a href="#bom-'+encodeURIComponent(x.bom.code)+'"><b>'+esc(x.code)+'</b></a>':esc(x.code);
-        return '<tr'+(x.cur?' style="background:#eef6ff"':'')+'><td>'+(x.lv<=2?no:'')+'</td><td>'+x.lv+'</td><td style="padding-left:'+(8+(x.lv-1)*22)+'px;white-space:nowrap">'+(x.lv>1?'∟ ':'')+(x.bom?'<b>'+esc(x.name||x.code)+'</b>':esc(x.name))+'</td><td style="white-space:nowrap">'+code+
+        return '<tr'+(x.cur?' style="background:#eef6ff"':'')+'><td>'+(x.lv<=2?no:'')+'</td><td>'+x.lv+'</td><td style="padding-left:'+(8+(x.lv-1)*22)+'px;white-space:nowrap">'+(x.lv>1?'∟ ':'')+(x.img?'<span data-img="'+esc(x.img)+'" class="bomthumb" style="display:inline-block;vertical-align:middle;margin-right:6px"></span>':'')+(x.bom?'<b>'+esc(x.name||x.code)+'</b>':esc(x.name))+'</td><td style="white-space:nowrap">'+code+
           (x.need&&canBom()?' <button type="button" class="btn small ghost" data-act="bom-sub" data-code="'+esc(x.need.code)+'" data-name="'+esc(x.need.name)+'">Tạo BOM</button>':'')+'</td>'+
           '<td class="n">'+esc(x.qty)+(x.unit&&!/^(cái|pcs|ea)$/i.test(x.unit)?' '+esc(x.unit):'')+'</td><td>'+esc(x.type)+'</td><td>'+(x.mold?bomMoldCell(x.mold)||(x.type==="Ép nhựa"||/ép/i.test(x.type)?'<span class="hint">chưa khai khuôn</span>':''):'')+'</td><td>'+esc(x.machine||"")+'</td></tr>';}).join("")+'</tbody></table></div>';
   });
@@ -7926,11 +7926,11 @@ function bomTreeRows(root,cur){
       var r=x.r,cd=cdOf(r);if(cd==="TP")return;
       if(cd==="RUNNER"){if(!vs.length&&(num(r.qty)>0||r.name))R.push({lv:lv+1,name:r.name||"Cuống keo",code:"",qty:String(r.qty||"").trim(),unit:r.unit||"gram",type:"Cuống keo (runner)"});return;}
       var code=hashFix(r.code),q=String(r.qty||"").trim(),ch=hashOf(code);
-      if(cd==="EP"){if(vs.length)return;R.push({lv:lv+1,name:r.name||r.material||"Nhựa",code:code,qty:q,unit:r.unit||"gram",type:"Nhựa"});return;}
+      if(cd==="EP"){if(vs.length)return;R.push({img:r.img||"",lv:lv+1,name:r.name||r.material||"Nhựa",code:code,qty:q,unit:r.unit||"gram",type:"Nhựa"});return;}
       if(cd==="MOLD"&&!ch&&(!code||bomSelf(b,code))){if(vs.length)return;if(code&&normC(code)!==normC(b.code))R.push({lv:lv+1,name:r.name||"Chi tiết ép ra",code:code,qty:q||"1",unit:r.unit||"cái",type:"Chi tiết ép (BTP)",mold:code});return;}
       var c=code?bomChildBom(b,code):null;
       if(c&&path.indexOf(normC(c.code))<0){done[normC(c.code)]=1;walk(c,lv+1,q||"1",r.unit||"",path.concat([normC(c.code)]));return;}
-      R.push({lv:lv+1,name:r.name||(CDI[cd]||{}).label||"",code:code,qty:q,unit:r.unit||"",type:ch?"BTP ép · khuôn #"+ch.tag:cd==="MOLD"?"Chi tiết ép":cd==="CUM"?"Cụm con":((CDI[cd]||{}).label||"Vật tư"),mold:cd==="MOLD"||cd==="CUM"?code:"",need:(cd==="MOLD"||cd==="CUM")&&code?{code:code,name:r.name||""}:null});
+      R.push({img:r.img||"",lv:lv+1,name:r.name||(CDI[cd]||{}).label||"",code:code,qty:q,unit:r.unit||"",type:ch?"BTP ép · khuôn #"+ch.tag:cd==="MOLD"?"Chi tiết ép":cd==="CUM"?"Cụm con":((CDI[cd]||{}).label||"Vật tư"),mold:cd==="MOLD"||cd==="CUM"?code:"",need:(cd==="MOLD"||cd==="CUM")&&code?{code:code,name:r.name||""}:null});
     });
     vs.forEach(function(v){var k=normC(v.code);if(done[k]||path.indexOf(k)>=0)return;walk(v,lv+1,"1","",path.concat([k]));});
   })(root,1,"1","",[normC(root.code)]);
@@ -7980,6 +7980,47 @@ viewBomList=function(){return viewBomList52()+bomImpHtml();};
 document.addEventListener("change",function(e){var t=e.target;if(t&&t.id==="bom-imp-file"&&t.files&&t.files[0])bomImpRead(t.files[0]);});
 document.addEventListener("click",function(e){var t=e.target.closest&&e.target.closest("[data-act]");if(!t)return;
   if(t.dataset.act==="bom-imp-run")guard(bomImpRun);else if(t.dataset.act==="bom-imp-x"){bomImp.list=null;bomImp.msg="";render();}});
+
+/* ---------- bản .55: kéo thả (hoặc dán) ảnh vào dòng BOM; cây BOM hiện ảnh ---------- */
+function bomDropInput(el){
+  if(!bomEdit||!el||!el.closest)return null;
+  var box=el.closest("tr,.card");
+  while(box){var inp=box.querySelector&&box.querySelector("[data-bimg],[data-bi]");
+    if(inp){var i=+(inp.dataset.bimg!=null?inp.dataset.bimg:inp.dataset.bi);if(bomEdit.rows[i])return {box:box,i:i};}
+    box=box.parentElement&&box.parentElement.closest("tr,.card");}
+  return null;
+}
+function bomDragHas(e){var t=e.dataTransfer&&e.dataTransfer.types;return !!t&&Array.prototype.indexOf.call(t,"Files")>=0;}
+var bomDropBox=null;
+function bomDropMark(box){if(bomDropBox===box)return;if(bomDropBox)bomDropBox.style.outline="";bomDropBox=box;if(box)box.style.outline="3px dashed #1565c0";}
+document.addEventListener("dragover",function(e){
+  if(view!=="bomdoc"||!bomEdit||!bomDragHas(e))return;
+  e.preventDefault();var d=bomDropInput(e.target);bomDropMark(d?d.box:null);
+  try{e.dataTransfer.dropEffect=d?"copy":"none";}catch(x){}
+});
+document.addEventListener("dragleave",function(e){if(!e.relatedTarget)bomDropMark(null);});
+document.addEventListener("drop",function(e){
+  if(view!=="bomdoc"||!bomEdit||!bomDragHas(e))return;
+  e.preventDefault();var d=bomDropInput(e.target);bomDropMark(null);
+  if(!d){toast("Thả ảnh vào đúng dòng vật liệu cần gắn ảnh.");return;}
+  var f=Array.prototype.filter.call(e.dataTransfer.files||[],function(x){return /^image\//.test(x.type);})[0];
+  if(!f){toast("File thả vào không phải ảnh.");return;}
+  bomAttach(d.i,f);
+});
+document.addEventListener("paste",function(e){
+  if(view!=="bomdoc"||!bomEdit||!canBom())return;
+  var it=Array.prototype.filter.call((e.clipboardData&&e.clipboardData.items)||[],function(x){return x.kind==="file"&&/^image\//.test(x.type);})[0];if(!it)return;
+  var d=bomDropInput(document.activeElement);if(!d){toast("Bấm vào một ô của dòng cần gắn ảnh rồi dán lại.");return;}
+  e.preventDefault();bomAttach(d.i,it.getAsFile());
+});
+var bomTreeRows54=bomTreeRows;
+bomTreeRows=function(root,cur){
+  var R=bomTreeRows54(root,cur);
+  R.forEach(function(x){if(x.bom){var tp=(x.bom.rows||[]).filter(function(r){return r.img&&cdOf(r)==="TP";})[0]||(x.bom.rows||[]).filter(function(r){return r.img&&cdOf(r)==="MOLD";})[0];x.img=tp?tp.img:"";}});
+  return R;
+};
+var viewBom54=viewBom;
+viewBom=function(){var h=viewBom54();return canBom()&&bomEdit?h.replace('<form','<p class="hint"><b>Gắn ảnh nhanh:</b> kéo file ảnh từ máy tính thả vào dòng vật liệu, hoặc bấm vào một ô của dòng đó rồi dán ảnh (Ctrl+V). Ảnh ở dòng Mã thành phẩm là ảnh đại diện của BOM. Gắn xong nhớ bấm Lưu BOM.</p><form'):h;};
 
 function render(){
   if(needLogin){renderBanner();$("#view").innerHTML=view==="home"?viewHome(true):viewLogin();return;}
