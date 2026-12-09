@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-+XuzzrxZwGJV1TeMsHII8kQMq5YLNXnXaOTQFQlfNg4=' 'sha256-a0T6JBBdtIeCmKi5Gv9v7YywWYEP/fQKAG9DTfeCuMM=' 'sha256-KVVBI0GSCPGuIPGOT0mvrMgwgpLy+rWTG9Uv9LeHL/8='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-+XuzzrxZwGJV1TeMsHII8kQMq5YLNXnXaOTQFQlfNg4=' 'sha256-a0T6JBBdtIeCmKi5Gv9v7YywWYEP/fQKAG9DTfeCuMM=' 'sha256-b2jEaJzROOZREmbS5w8qjMyFHE+80BEyM4Yw9UqQeDo='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ANMY N2P Warehouse Management System</title>
@@ -3653,7 +3653,7 @@ try{var sh0=parseFloat(localStorage.getItem("n2p-shift")||window.SHIFT_HOURS||8)
 function lotKey(v){return String(v||"").trim().toUpperCase().replace(/\s+/g,"");}
 function lotHash(p){return "lsx-"+encodeURIComponent(lotKey(p));}
 function lotSlips(k){var jl={};jobs.forEach(function(j){if(j.status!=="CANCEL"&&lotKey(j.prodLot)===k)jl[j.id]=1;});return Array.from(slips.values()).filter(function(s){return lotKey(s.prodLot)===k||(s.job&&jl[s.job]);}).sort(function(a,b){return a.createdAt<b.createdAt?-1:1;});}
-var CLIENT_VER="2026-12-09.55",srvVer=null,moldWarn="";
+var CLIENT_VER="2026-12-09.56",srvVer=null,moldWarn="";
 function sheetWarn(){return moldWarn?'<section class="card" style="border-color:var(--crit)"><h2>Sheet Khuôn đang lệch cột</h2><p>'+esc(moldWarn)+'</p><p class="hint">Danh sách khuôn tạm thời trống cho tới khi sửa xong. Dữ liệu trong sheet không bị xóa.</p></section>':"";}
 function verWarn(){
   if(memMode||srvVer===null||["QL","KT","QLSX","KH"].indexOf(myRole)<0)return "";
@@ -8021,6 +8021,28 @@ bomTreeRows=function(root,cur){
 };
 var viewBom54=viewBom;
 viewBom=function(){var h=viewBom54();return canBom()&&bomEdit?h.replace('<form','<p class="hint"><b>Gắn ảnh nhanh:</b> kéo file ảnh từ máy tính thả vào dòng vật liệu, hoặc bấm vào một ô của dòng đó rồi dán ảnh (Ctrl+V). Ảnh ở dòng Mã thành phẩm là ảnh đại diện của BOM. Gắn xong nhớ bấm Lưu BOM.</p><form'):h;};
+
+/* ---------- bản .56: khuôn bộ – mỗi lòng khuôn giữ đúng mã của nó, không gộp về một mã vì BOM khai trùng mã BTP ---------- */
+var btpOf55=btpOf;
+btpOf=function(part){
+  var p=tidyCode(part),a=btpOf55(part);if(!p||!a||normC(a)===normC(p))return a;
+  var np=normC(p),na=normC(a),bad=false;
+  fams.forEach(function(m){if(bad||!m||!Array.isArray(m.cavs))return;var ks=m.cavs.map(function(c){return normC(c.part);});if(ks.indexOf(np)>=0&&ks.indexOf(na)>=0)bad=true;});
+  return bad?p:a;
+};
+function famOf(part){
+  var p=tidyCode(part);if(!p)return null;
+  var np=normC(p),bp=normC(btpOf(p)),best=null;
+  var pick=function(test){fams.forEach(function(m){
+    if(best||!m||!Array.isArray(m.cavs))return;
+    var hit=m.cavs.filter(test)[0];if(!hit)return;
+    var cv=m.kind==="INSERT"?m.cavs.filter(function(c){return c.grp&&c.grp===hit.grp;}):m.cavs;
+    if(cv.length<2)return;
+    best={tool:m.tool,kind:m.kind,hit:hit,cavs:cv};});};
+  pick(function(c){return normC(c.part)===np;});
+  if(!best)pick(function(c){var nc=normC(c.part);return !!nc&&(nc===bp||normC(btpOf(c.part))===bp);});
+  return best;
+}
 
 function render(){
   if(needLogin){renderBanner();$("#view").innerHTML=view==="home"?viewHome(true):viewLogin();return;}
