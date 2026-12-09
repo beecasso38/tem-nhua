@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-+XuzzrxZwGJV1TeMsHII8kQMq5YLNXnXaOTQFQlfNg4=' 'sha256-a0T6JBBdtIeCmKi5Gv9v7YywWYEP/fQKAG9DTfeCuMM=' 'sha256-P2+zFtxgv9XKnk0YSnYHFd/KuZoy5gX5DJAY33wXYOA='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-+XuzzrxZwGJV1TeMsHII8kQMq5YLNXnXaOTQFQlfNg4=' 'sha256-a0T6JBBdtIeCmKi5Gv9v7YywWYEP/fQKAG9DTfeCuMM=' 'sha256-8UsMCcbU8+YnSgKvvhadGQrL75P4ijQ9gLN0n3kQORE='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ANMY N2P Warehouse Management System</title>
@@ -3653,7 +3653,7 @@ try{var sh0=parseFloat(localStorage.getItem("n2p-shift")||window.SHIFT_HOURS||8)
 function lotKey(v){return String(v||"").trim().toUpperCase().replace(/\s+/g,"");}
 function lotHash(p){return "lsx-"+encodeURIComponent(lotKey(p));}
 function lotSlips(k){var jl={};jobs.forEach(function(j){if(j.status!=="CANCEL"&&lotKey(j.prodLot)===k)jl[j.id]=1;});return Array.from(slips.values()).filter(function(s){return lotKey(s.prodLot)===k||(s.job&&jl[s.job]);}).sort(function(a,b){return a.createdAt<b.createdAt?-1:1;});}
-var CLIENT_VER="2026-12-08.46",srvVer=null,moldWarn="";
+var CLIENT_VER="2026-12-08.47",srvVer=null,moldWarn="";
 function sheetWarn(){return moldWarn?'<section class="card" style="border-color:var(--crit)"><h2>Sheet Khuôn đang lệch cột</h2><p>'+esc(moldWarn)+'</p><p class="hint">Danh sách khuôn tạm thời trống cho tới khi sửa xong. Dữ liệu trong sheet không bị xóa.</p></section>':"";}
 function verWarn(){
   if(memMode||srvVer===null||["QL","KT","QLSX","KH"].indexOf(myRole)<0)return "";
@@ -5045,7 +5045,7 @@ function homeCounts(){
   c.disp=liveOuts().filter(dispOpen).length;
   c.mreq=Array.from(mreqs.values()).filter(function(x){return x.st!=="XONG"&&x.st!=="HUY";}).length;
   c.pqc=Array.from(pqcs.values()).filter(function(x){return x.date===today();}).length;
-  c.gap=canPlan()||myRole==="QLSX"?planGaps().length:0;
+  c.gap=planOn()&&(canPlan()||myRole==="QLSX")?planGaps().length:0;
   return c;
 }
 function heroHtml(login){
@@ -6847,12 +6847,12 @@ function pxkListHtml(){
   return '<div class="scroll"><table><thead><tr><th>Số phiếu</th><th>Ngày</th><th>Công ty</th><th>Đơn vị nhận</th><th>PO</th><th>Lot xuất hàng</th><th class="n">Tổng</th><th>Người lập</th><th></th></tr></thead><tbody>'+
     rows.map(function(d){var t=d.lines.reduce(function(a,l){return a+(num(l.qty)||0);},0);
       return '<tr'+(d.void?' style="opacity:.5"':'')+'><td><b>'+esc(d.no2||d.no)+'</b><br><span class="hint">'+esc(d.no)+'</span></td><td>'+esc((d.date||"").split("-").reverse().join("/"))+'</td><td>'+esc(d.co)+'</td><td>'+esc(d.cust)+'</td><td>'+esc(d.po)+'</td><td>'+d.lines.map(function(l){return l.ship?'<a href="#xh-'+esc(l.ship)+'">'+esc(l.lot)+'</a>':esc(l.lot);}).join(", ")+'</td><td class="n">'+fmtN(t)+'</td><td>'+esc(d.by)+(d.imp?'<br><span class="hint">nhập từ file</span>':'')+'</td>'+
-        '<td style="white-space:nowrap">'+(d.void?'<span class="pill">đã hủy</span>'+(d.voidWhy?'<br><span class="hint">'+esc(d.voidWhy)+'</span>':''):'<button type="button" class="btn small" data-act="pxk-print" data-id="'+esc(d.id)+'">In phiếu</button>'+((myRole==="QL"||myRole==="KHO")?' <button type="button" class="btn small ghost danger" data-act="pxk-void" data-id="'+esc(d.id)+'">'+(xhArm===d.id?"Bấm lần nữa":"Hủy")+'</button>':''))+'</td></tr>';}).join("")+'</tbody></table></div>';
+        '<td style="white-space:nowrap">'+(d.void?'<span class="pill">đã hủy</span>'+(d.voidWhy?'<br><span class="hint">'+esc(d.voidWhy)+'</span>':''):'<button type="button" class="btn small" data-act="pxk-print" data-id="'+esc(d.id)+'">In phiếu</button> <button type="button" class="btn small ghost" data-act="pxk-xls" data-id="'+esc(d.id)+'">Tải Excel</button>'+((myRole==="QL"||myRole==="KHO")?' <button type="button" class="btn small ghost danger" data-act="pxk-void" data-id="'+esc(d.id)+'">'+(xhArm===d.id?"Bấm lần nữa":"Hủy")+'</button>':''))+'</td></tr>';}).join("")+'</tbody></table></div>';
 }
 function viewXh(){
   if(!xhSee())return '<section class="card"><h2>Xuất hàng</h2><p class="hint">Trang này dành cho Kho, Hoàn thành, Sản xuất, Quản lý sản xuất, Kế hoạch và Quản lý.</p></section>';
   var h='<section class="card"><div class="row" style="justify-content:space-between"><h2>1 · Tem xuất hàng (lot xuất hàng)</h2>'+(xhCan()&&!xhForm?'<button type="button" class="btn" data-act="xh-new">Tạo lot xuất hàng</button>':'')+'</div>'+
-    '<p class="hint">Tem dưới máy là <b>tem tạm</b>. Sau khi sang thùng để xuất, <b>Kế hoạch</b> nhập số thùng thực tế và lot xuất hàng ở đây để in <b>tem xuất hàng</b> (mẫu Confirmation Label của ESTEC, khổ A5, mỗi thùng một tem, ô màu theo tháng sản xuất). App ghi lại lot xuất hàng này lấy từ những lot sản xuất nào.</p>'+
+    '<p class="hint">Tem dưới máy là <b>tem tạm</b>. Sau khi sang thùng để xuất, <b>Kế hoạch</b> nhập số thùng thực tế ở đây, app tự đặt lot xuất hàng theo quy tắc ESTEC từ lot sản xuất, rồi in <b>tem xuất hàng</b> (mẫu Confirmation Label của ESTEC, khổ A5, mỗi thùng một tem, ô màu theo tháng sản xuất). App ghi lại lot xuất hàng này lấy từ những lot sản xuất nào.</p>'+
     (xhForm?xhFormHtml():"")+'</section>'+xhReHtml()+
     '<section class="card"><h3>Các lot xuất hàng</h3>'+xhListHtml()+'</section>'+
     '<section class="card"><div class="row" style="justify-content:space-between"><h2>2 · Phiếu xuất kho</h2>'+(pxkCan()&&!pxkForm?'<button type="button" class="btn" data-act="pxk-new">Lập phiếu xuất kho</button>':'')+'</div>'+
@@ -7499,6 +7499,242 @@ document.addEventListener("click",function(e){
   if(a==="qx-run")guard(qxRun);
   else if(a==="qx-clear"){qx.rows=null;qx.err="";qx.res=null;render();}
   else if(a==="qx-pickall"){qxPlan().forEach(function(x){if(x.st==="diff")qx.pick[x.R.k]=true;});render();}
+});
+
+/* ---------- bản .47: bỏ chặn "kế hoạch trước"; lot xuất hàng theo quy tắc ESTEC, mỗi lot sản xuất một lot xuất hàng; phiếu xuất kho tải Excel, tên sản phẩm gõ tự do ---------- */
+function planOn(){return window.PLAN_FIRST===true;}
+function planPick(machine,part,date,jobId,note){
+  var m=String(machine||"").trim(),j=jobId&&jobs.get(jobId);
+  if(!planOn())return {job:j?j.id:"",no:j?j.no:""};
+  if(j&&JOB_OPEN.indexOf(j.status)>=0&&String(j.machine)===m)return {job:j.id,no:j.no};
+  j=jobForIssue(m,part,date);if(j)return {job:j.id,no:j.no};
+  var who="máy "+(m||"(chưa ghi)")+(String(part||"").trim()?", mã "+String(part).trim().toUpperCase():"");
+  if(myRole==="QL"||myRole==="QLSX"){
+    if(!String(note||"").trim()){toast("Chưa có Job kế hoạch cho "+who+". Bạn được xuất ngoại lệ: ghi lý do vào ô Ghi chú rồi bấm lại.");return null;}
+    return {job:"",why:String(note).trim().slice(0,200)};}
+  toast("Kế hoạch chưa tạo Job và chuyển kho cho "+who+". Báo Kế hoạch tạo Job trước; gấp thì nhờ QLSX hoặc Quản lý xuất ngoại lệ.");return null;
+}
+var planGapHtml0=planGapHtml;
+planGapHtml=function(){return planOn()?planGapHtml0():"";};
+/* Lot xuất hàng theo quy tắc ESTEC: [1 chữ công ty][tên máy]-[số cuối năm][tháng: 1-9, O, N, D][ngày 2 số][-số thứ tự].
+   Lot sản xuất AM7-261208 (An My, máy 7, 08/12/2026) -> lot xuất hàng AM7-6D08. Đổi tiền tố ở config.js: window.LOT_XH={AM:"AM",NL:"NM"}; */
+var XH_MON="123456789OND";
+function xhPrefix(p){var m=window.LOT_XH||{AM:"AM",NL:"NM"};return m[p]||(String(p).charAt(0)+"M");}
+function shipLotOf(prodLot,sfx){
+  var m=/^([A-Z]+?)(\d{1,3})-(\d\d)(\d\d)(\d\d)$/.exec(lotKey(prodLot)||"");if(!m)return "";
+  var mo=Number(m[4]);if(!(mo>=1&&mo<=12))return "";
+  var s=String(sfx||"").replace(/[^0-9]/g,"");
+  return xhPrefix(m[1])+m[2]+"-"+m[3].charAt(1)+XH_MON.charAt(mo-1)+m[5]+(s?"-"+Number(s):"");
+}
+function xhLotDate(lot){
+  var t=String(lot||""),m=/-(\d\d)(\d\d)(\d\d)$/.exec(t),y,mo,da;
+  if(m){mo=Number(m[2]);da=Number(m[3]);return mo>=1&&mo<=12&&da>=1&&da<=31?"20"+m[1]+"-"+m[2]+"-"+m[3]:"";}
+  m=/-(\d)([1-9OND])(\d\d)(-\d+)?$/.exec(t);if(!m)return "";
+  mo=XH_MON.indexOf(m[2])+1;da=Number(m[3]);if(!(da>=1&&da<=31))return "";
+  var ty=Number(today().slice(0,4));y=Math.floor(ty/10)*10+Number(m[1]);if(y>ty+1)y-=10;
+  return y+"-"+(mo<10?"0":"")+mo+"-"+m[3];
+}
+function xhNew(){return {id:"",co:"AM",date:today(),part:"",name:"",shipLot:"",boxes:"",per:"",odd:"",pack:"Thùng",note:"",prodDate:"",pallet:"",mix:"",src:{},sfx:{},manual:false};}
+function xhSrcHtml(){
+  var f=xhForm,qty=xhQty(f);if(!f.sfx)f.sfx={};
+  if(!tidyCode(f.part))return '<p class="hint">Nhập mã hàng để app tìm các lot sản xuất của mã đó.</p>';
+  if(!f.manual)f.src=xhAuto(f);
+  var pool=xhPool(f.part,f.id),per=Math.round(num(f.per)||0);
+  var extra=Object.keys(f.src).filter(function(k){return !pool.some(function(x){return x.lot===k;});});
+  var cell=function(k){var q=Math.round(num(f.src[k])||0),code=shipLotOf(k,f.sfx[k]);
+    return '<td class="n"><input data-xhs="'+esc(k)+'" type="number" min="0" step="1" inputmode="numeric" value="'+esc(f.src[k]||"")+'" style="width:100px;text-align:right"></td>'+
+      '<td><b>'+esc(code||"?")+'</b>'+(q>0?'<br><span class="hint">'+(per>0?Math.floor(q/per)+' thùng'+(q%per?' + lẻ '+fmtN(q%per):''):fmtN(q)+' pcs')+'</span>':'')+'</td>'+
+      '<td><input data-xhsfx="'+esc(k)+'" value="'+esc(f.sfx[k]||"")+'" inputmode="numeric" maxlength="2" placeholder="—" style="width:56px;text-align:center"></td>';};
+  var h=pool.length||extra.length?'<div class="scroll"><table><thead><tr><th>Lot sản xuất</th><th>Ngày SX</th><th class="n">Đã làm đạt</th><th class="n">Đã xuất trước</th><th class="n">Còn</th><th class="n">Lấy cho lần xuất này</th><th>Lot xuất hàng in trên tem</th><th>Số thứ tự</th></tr></thead><tbody>'+
+    pool.filter(function(x){return x.left>0||f.src[x.lot];}).map(function(x){return '<tr><td><a href="#'+esc(lotHash(x.lot))+'"><b>'+esc(x.lot)+'</b></a></td><td>'+esc(x.date.split("-").reverse().join("/"))+'</td><td class="n">'+fmtN(x.made)+'</td><td class="n">'+fmtN(x.used)+'</td><td class="n"><b>'+fmtN(x.left)+'</b></td>'+cell(x.lot)+'</tr>';}).join("")+
+    extra.map(function(k){return '<tr><td><b>'+esc(k)+'</b><br><span class="hint">nhập tay, app chưa có sản lượng của lot này</span></td><td>—</td><td class="n">—</td><td class="n">—</td><td class="n">—</td>'+cell(k)+'</tr>';}).join("")+
+    '</tbody></table></div>':'<p class="note">App chưa có sản lượng nào của mã '+esc(tidyCode(f.part))+' trong 120 ngày qua, nên chưa gợi ý được lot sản xuất. Thêm lot sản xuất bằng tay ở dưới.</p>';
+  h+='<p style="margin:8px 0" id="xh-sum">'+xhSumHtml()+'</p>'+
+    '<div class="row" style="gap:8px;align-items:flex-end"><label class="f" style="margin:0;flex:0 1 200px">Thêm lot SX bằng tay<input id="xh-addlot" placeholder="AM18-261201" autocomplete="off" autocapitalize="characters"></label>'+
+    '<button type="button" class="btn small ghost" data-act="xh-addlot">Thêm</button>'+(f.manual?'<button type="button" class="btn small ghost" data-act="xh-auto">Chia lại tự động (cũ trước)</button>':'')+'</div>';
+  return h;
+}
+function xhFormHtml(){
+  var f=xhForm,inp=function(k,label,extra){return '<label class="f">'+label+'<input data-xh="'+k+'" value="'+esc(f[k])+'" autocomplete="off" '+(extra||"")+'></label>';};
+  return '<form id="f-xh" class="grid" novalidate>'+
+    '<label class="f">Xuất theo công ty<select data-xh="co"><option value="AM"'+(f.co==="AM"?" selected":"")+'>An My N2P Vina</option><option value="NL"'+(f.co==="NL"?" selected":"")+'>Nam Lâm</option></select></label>'+
+    '<label class="f">Ngày sang thùng / xuất<input data-xh="date" type="date" value="'+esc(f.date)+'"></label>'+
+    inp("part","Mã hàng xuất *",'list="xh-parts" autocapitalize="characters" placeholder="CG8-795279"')+'<datalist id="xh-parts">'+partList().map(function(k){return '<option value="'+esc(k)+'">';}).join("")+'</datalist>'+
+    inp("boxes","Số thùng đầy sau khi sang thùng *",'type="number" min="0" step="1" inputmode="numeric"')+
+    inp("per","Số pcs mỗi thùng *",'type="number" min="0" step="1" inputmode="numeric"')+
+    inp("odd","Thùng lẻ (pcs)",'type="number" min="0" step="1" inputmode="numeric"')+
+    inp("mix","Thùng lẻ đóng ghép chung với mã",'maxlength="80" autocapitalize="characters" placeholder="Để trống nếu không ghép"')+
+    inp("pallet","Pallet No",'maxlength="20" placeholder="1/1"')+
+    '<label class="f">Quy cách đóng<select data-xh="pack">'+["Thùng","Bọc","Pallet","Khay"].map(function(p){return '<option'+(f.pack===p?" selected":"")+'>'+p+'</option>';}).join("")+'</select></label>'+
+    inp("shipLot","Lot xuất hàng cho phần chưa có lot SX",'autocapitalize="characters" placeholder="Chỉ nhập khi còn phần chưa gán lot SX"')+
+    '<label class="f full">Ghi chú<input data-xh="note" value="'+esc(f.note)+'" maxlength="200" autocomplete="off"></label>'+
+    '<div class="full"><h3>Lot sản xuất và lot xuất hàng</h3><p class="hint">Lot xuất hàng đặt theo quy tắc của ESTEC: chữ công ty + tên máy, gạch, số cuối năm + tháng (1–9, O, N, D) + ngày; ví dụ lot sản xuất <b>AM7-261208</b> ra lot xuất hàng <b>AM7-6D08</b>. Vì mã lot đã chứa máy và ngày sản xuất, <b>mỗi lot sản xuất là một lot xuất hàng riêng</b>: app tự trừ phần đã xuất, lấy lot cũ nhất trước và tạo cho mỗi lot một dòng với tem riêng. Cột <b>Số thứ tự</b> chỉ điền (1, 2…) khi cùng máy cùng ngày phải tách lô vì đổi vật tư hay điều kiện.</p><div id="xh-src">'+xhSrcHtml()+'</div></div>'+
+    '<div class="full row"><button class="btn"'+dis()+'>Lưu và tạo lot xuất hàng</button><button type="button" class="btn ghost" data-act="xh-cancel">Thôi</button></div></form>';
+}
+async function xhSave(){
+  var f=xhForm;if(!f)return;if(!f.sfx)f.sfx={};
+  var part=tidyCode(f.part),qty=xhQty(f),sum=xhSrcSum(f),per=Math.round(num(f.per)||0),rest=qty-sum,manual=String(f.shipLot||"").trim().toUpperCase();
+  if(!part){toast("Nhập mã hàng xuất.");return;}
+  if(!(qty>0)){toast("Nhập số thùng thực tế và số pcs mỗi thùng.");return;}
+  if(sum>qty){toast("Tổng lấy từ các lot sản xuất đang nhiều hơn số xuất "+fmtN(sum-qty)+" pcs.");return;}
+  if(String(f.mix||"").trim()&&!(Math.round(num(f.odd)||0)>0)){toast("Thùng ghép thì nhập số pcs của mã này trong thùng ghép vào ô Thùng lẻ.");return;}
+  if(rest>0&&!manual){toast("Còn "+fmtN(rest)+" pcs chưa gán lot sản xuất. Thêm lot SX bằng tay, hoặc nhập lot xuất hàng cho phần này.");return;}
+  var pool=xhPool(part,f.id),left=pool.reduce(function(a,x){return a+x.left;},0),bad="";
+  var recs=Object.keys(f.src).map(function(k){var q=Math.round(num(f.src[k])||0),p=pool.filter(function(x){return x.lot===k;})[0],code=shipLotOf(k,f.sfx[k]);if(q>0&&!code)bad=k;
+    return {lot:k,qty:q,shipLot:code,prodDate:(p&&p.date)||xhLotDate(k)||f.date};}).filter(function(x){return x.qty>0;}).sort(function(a,b){return a.prodDate<b.prodDate?-1:a.prodDate>b.prodDate?1:(a.lot<b.lot?-1:1);});
+  if(bad){toast("Lot sản xuất "+bad+" không đúng dạng AM7-261208 nên không đổi được sang lot xuất hàng.");return;}
+  if(rest>0)recs.push({lot:"",qty:rest,shipLot:manual,prodDate:xhLotDate(manual)||f.date});
+  if(pool.length&&qty>left+Math.max(0,rest)&&f.overOk!==qty){f.overOk=qty;toast("Số xuất "+fmtN(qty)+" pcs nhiều hơn số còn chưa xuất của mã này trong app ("+fmtN(left)+" pcs). Kiểm tra lại; bấm Lưu lần nữa nếu đúng.");return;}
+  if(memMode){toast("Chưa kết nối máy chủ.");return;}
+  var bm=bomFor(part),made=[];
+  pending++;writeSeq++;
+  try{
+    for(var i=0;i<recs.length;i++){var R=recs[i],last=i===recs.length-1;
+      var r=await api("saveShip",{ship:{id:genSlipId(),co:f.co,date:f.date,part:part,name:(bm&&bm.name)||"",shipLot:R.shipLot,boxes:per>0?Math.floor(R.qty/per):0,per:per,odd:per>0?R.qty%per:R.qty,pack:f.pack,unit:"Cái",
+        src:R.lot?[{lot:R.lot,qty:R.qty}]:[],note:f.note.trim(),prodDate:R.prodDate,pallet:String(f.pallet||"").trim(),mix:last?String(f.mix||"").trim().toUpperCase():""}});
+      ships.set(r.ship.id,r.ship);made.push(r.ship.shipLot+" ("+fmtN(r.ship.qty)+")");}
+    xhForm=null;toast("Đã tạo "+made.length+" lot xuất hàng: "+made.join(", ")+". Bấm In tem xuất hàng ở từng lot.");
+  }catch(e){toast(errMsg(e,"Không lưu được.")+(made.length?" Đã tạo trước đó: "+made.join(", ")+".":""));}
+  finally{pending--;}
+  render();
+}
+/* ----- phiếu xuất kho: tên sản phẩm gõ tự do, tải file Excel ----- */
+function pxkFormHtml(){
+  var f=pxkForm,free=pxkFree(f.co),inp=function(k,label,extra,cls){return '<label class="f'+(cls||"")+'">'+label+'<input data-pxk="'+k+'" value="'+esc(f[k])+'" autocomplete="off" '+(extra||"")+'></label>';};
+  if(!f.name)f.name={};
+  return '<form id="f-pxk" class="grid" novalidate>'+
+    '<label class="f">Xuất theo tên công ty<select data-pxk="co"><option value="AM"'+(f.co==="AM"?" selected":"")+'>An My N2P Vina</option><option value="NL"'+(f.co==="NL"?" selected":"")+'>Nam Lâm</option></select></label>'+
+    '<label class="f">Ngày xuất<input data-pxk="date" type="date" value="'+esc(f.date)+'"></label>'+
+    inp("no2","Số phiếu",'maxlength="20" placeholder="08"')+inp("po","Theo PO",'maxlength="60" placeholder="PO-AMY-260702-01"')+
+    inp("cust","Người / đơn vị nhận hàng *",'maxlength="120"'," full")+inp("addr","Địa chỉ (bộ phận)",'maxlength="240"'," full")+
+    inp("reason","Lý do xuất kho",'maxlength="160" placeholder="Để trống: xuất kho bán hàng + tên đơn vị nhận"'," full")+
+    inp("kho","Xuất tại kho",'maxlength="120"')+inp("receiver","Người nhận hàng (ký)",'maxlength="60"')+inp("accNo","Nợ",'maxlength="20"')+inp("accCo","Có",'maxlength="20"')+
+    '<div class="full"><h3>Chọn các lot xuất hàng đưa vào phiếu</h3>'+(free.length?'<div class="scroll"><table><thead><tr><th></th><th>Mã hàng</th><th>Tên sản phẩm in trên phiếu</th><th>Lot xuất hàng</th><th>Đóng gói</th><th class="n">Thực xuất</th><th class="n">Yêu cầu</th></tr></thead><tbody>'+
+      free.map(function(s){return '<tr><td><input type="checkbox" data-pxkp="'+esc(s.id)+'"'+(f.pick[s.id]?" checked":"")+' style="width:auto"></td><td><b>'+esc(s.part)+'</b></td>'+
+        '<td><input data-pxkn="'+esc(s.id)+'" value="'+esc(f.name[s.id]!=null?f.name[s.id]:(s.name||""))+'" maxlength="120" autocomplete="off" placeholder="Gõ tên sản phẩm" style="min-width:200px"></td>'+
+        '<td>'+esc(s.shipLot)+'</td><td>'+esc(xhPackText(s))+'</td><td class="n">'+fmtN(s.qty)+'</td>'+
+        '<td class="n"><input data-pxkr="'+esc(s.id)+'" type="number" min="0" step="1" inputmode="numeric" value="'+esc(f.req[s.id]!=null?f.req[s.id]:s.qty)+'" style="width:110px;text-align:right"></td></tr>';}).join("")+'</tbody></table></div>':
+      '<p class="note">Chưa có lot xuất hàng nào của công ty này đang chờ lập phiếu. Tạo lot xuất hàng trước.</p>')+
+    '<p class="hint">Tên sản phẩm gõ tự do, để trống thì phiếu chỉ in mã hàng. Lot No in trên phiếu là <b>lot xuất hàng</b>. Lưu xong, phiếu có nút <b>In phiếu</b> và <b>Tải Excel</b>.</p></div>'+
+    '<label class="f full">Ghi chú<input data-pxk="note" value="'+esc(f.note)+'" maxlength="300" autocomplete="off"></label>'+
+    '<div class="full row"><button class="btn"'+dis()+'>Lưu phiếu xuất kho</button><button type="button" class="btn ghost" data-act="pxk-cancel">Thôi</button></div></form>';
+}
+async function pxkSave(){
+  var f=pxkForm;if(!f)return;if(!f.name)f.name={};
+  var pick=pxkFree(f.co).filter(function(s){return f.pick[s.id];});
+  if(!f.cust.trim()){toast("Nhập người / đơn vị nhận hàng.");return;}
+  if(!pick.length){toast("Tick ít nhất một lot xuất hàng đưa vào phiếu.");return;}
+  if(memMode){toast("Chưa kết nối máy chủ.");return;}
+  var lines=pick.map(function(s){var rq=Math.round(num(f.req[s.id]!=null?f.req[s.id]:s.qty)||0);return {part:s.part,name:String(f.name[s.id]!=null?f.name[s.id]:(s.name||"")).trim().slice(0,120),unit:s.unit||"Cái",req:rq||s.qty,qty:s.qty,lot:s.shipLot,box:xhPackText(s),note:"",ship:s.id};});
+  pending++;writeSeq++;
+  try{var r=await api("saveDeliver",{deliver:{id:nid6(),kho:"TP",date:f.date,cust:f.cust.trim(),po:f.po.trim(),wo:"",prodLot:"",receiver:f.receiver.trim(),recvDept:f.addr.trim(),reason:f.reason.trim()||("xuất kho bán hàng "+f.cust.trim()),place:f.kho.trim(),note:f.note.trim(),lines:lines,
+      pxk:true,co:f.co,addr:f.addr.trim(),no2:f.no2.trim(),accNo:f.accNo.trim(),accCo:f.accCo.trim()}});
+    delivers.set(r.deliver.id,r.deliver);(r.ships||[]).forEach(function(s){if(s&&s.id)ships.set(s.id,s);});pxkForm=null;toast("Đã lưu phiếu xuất kho "+(r.deliver.no2||r.deliver.no)+". Bấm In phiếu hoặc Tải Excel.");}
+  catch(e){toast(errMsg(e,"Không lưu được."));}
+  finally{pending--;}
+  render();
+}
+/* ----- ghi file .xlsx thật (zip không nén), không cần thư viện ----- */
+var XCRC=null;
+function xCrc(u8){if(!XCRC){XCRC=[];for(var n=0;n<256;n++){var c=n;for(var k=0;k<8;k++)c=c&1?(0xEDB88320^(c>>>1)):(c>>>1);XCRC[n]=c>>>0;}}var r=0xFFFFFFFF;for(var i=0;i<u8.length;i++)r=XCRC[(r^u8[i])&255]^(r>>>8);return (r^0xFFFFFFFF)>>>0;}
+function xZip(files){
+  var enc=new TextEncoder(),parts=[],cen=[],off=0;
+  var u16=function(a,v){a.push(v&255,(v>>>8)&255);},u32=function(a,v){a.push(v&255,(v>>>8)&255,(v>>>16)&255,(v>>>24)&255);};
+  files.forEach(function(f){var name=enc.encode(f[0]),data=enc.encode(f[1]),crc=xCrc(data),h=[];
+    u32(h,0x04034b50);u16(h,20);u16(h,0x0800);u16(h,0);u16(h,0);u16(h,0x21);u32(h,crc);u32(h,data.length);u32(h,data.length);u16(h,name.length);u16(h,0);
+    var c=[];u32(c,0x02014b50);u16(c,20);u16(c,20);u16(c,0x0800);u16(c,0);u16(c,0);u16(c,0x21);u32(c,crc);u32(c,data.length);u32(c,data.length);u16(c,name.length);u16(c,0);u16(c,0);u16(c,0);u16(c,0);u32(c,0);u32(c,off);
+    parts.push(new Uint8Array(h),name,data);cen.push(new Uint8Array(c),name);off+=h.length+name.length+data.length;});
+  var cl=cen.reduce(function(a,x){return a+x.length;},0),e=[];
+  u32(e,0x06054b50);u16(e,0);u16(e,0);u16(e,files.length);u16(e,files.length);u32(e,cl);u32(e,off);u16(e,0);
+  return new Blob(parts.concat(cen,[new Uint8Array(e)]),{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+}
+function xEsc(v){return String(v==null?"":v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,"");}
+function xCol(n){var t="";n++;while(n>0){var m=(n-1)%26;t=String.fromCharCode(65+m)+t;n=Math.floor((n-1)/26);}return t;}
+/* rows: mỗi dòng là mảng ô {v, s, span}; s là kiểu ô trong XSTY; span là số cột gộp. opt: {cols:[độ rộng], heights:{dòng:pt}} */
+var XSTY=['<xf numFmtId="49" fontId="0" borderId="0" applyNumberFormat="1"><alignment vertical="center"/></xf>',
+  '<xf numFmtId="49" fontId="1" borderId="0" applyNumberFormat="1" applyFont="1"><alignment vertical="center"/></xf>',
+  '<xf numFmtId="49" fontId="0" borderId="0" applyNumberFormat="1"><alignment horizontal="center" vertical="center"/></xf>',
+  '<xf numFmtId="49" fontId="1" borderId="0" applyNumberFormat="1" applyFont="1"><alignment horizontal="center" vertical="center"/></xf>',
+  '<xf numFmtId="49" fontId="2" borderId="0" applyNumberFormat="1" applyFont="1"><alignment horizontal="center" vertical="center"/></xf>',
+  '<xf numFmtId="49" fontId="0" borderId="1" applyNumberFormat="1" applyBorder="1"><alignment vertical="center" wrapText="1"/></xf>',
+  '<xf numFmtId="49" fontId="0" borderId="1" applyNumberFormat="1" applyBorder="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>',
+  '<xf numFmtId="49" fontId="1" borderId="1" applyNumberFormat="1" applyFont="1" applyBorder="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>',
+  '<xf numFmtId="3" fontId="0" borderId="1" applyNumberFormat="1" applyBorder="1"><alignment horizontal="right" vertical="center"/></xf>',
+  '<xf numFmtId="3" fontId="1" borderId="1" applyNumberFormat="1" applyFont="1" applyBorder="1"><alignment horizontal="right" vertical="center"/></xf>',
+  '<xf numFmtId="49" fontId="0" borderId="0" applyNumberFormat="1"><alignment horizontal="right" vertical="center"/></xf>',
+  '<xf numFmtId="49" fontId="0" borderId="0" applyNumberFormat="1"><alignment vertical="top" wrapText="1"/></xf>'];
+function xlsxBlob(rows,opt){
+  opt=opt||{};var merges=[],sd="";
+  rows.forEach(function(r,ri){var c=0,x="";
+    r.forEach(function(cell){var sp=cell.span||1,ref=xCol(c)+(ri+1),s=cell.s||0;
+      if(typeof cell.v==="number")x+='<c r="'+ref+'" s="'+s+'"><v>'+cell.v+'</v></c>';
+      else x+='<c r="'+ref+'" s="'+s+'" t="inlineStr"><is><t xml:space="preserve">'+xEsc(cell.v)+'</t></is></c>';
+      for(var k=1;k<sp;k++)x+='<c r="'+xCol(c+k)+(ri+1)+'" s="'+s+'"/>';
+      if(sp>1||cell.down)merges.push(ref+":"+xCol(c+sp-1)+(ri+1+(cell.down||0)));
+      c+=sp;});
+    var ht=opt.heights&&opt.heights[ri];
+    sd+='<row r="'+(ri+1)+'"'+(ht?' ht="'+ht+'" customHeight="1"':'')+'>'+x+'</row>';});
+  var sheet='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>'+
+    '<cols>'+(opt.cols||[]).map(function(w,i){return '<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+w+'" customWidth="1"/>';}).join("")+'</cols><sheetData>'+sd+'</sheetData>'+
+    (merges.length?'<mergeCells count="'+merges.length+'">'+merges.map(function(m){return '<mergeCell ref="'+m+'"/>';}).join("")+'</mergeCells>':'')+
+    '<pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="portrait" fitToWidth="1" fitToHeight="0"/></worksheet>';
+  var font=function(sz,b){return '<font>'+(b?'<b/>':'')+'<sz val="'+sz+'"/><name val="Times New Roman"/><family val="1"/></font>';};
+  var styles='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="3">'+font(11,0)+font(11,1)+font(16,1)+'</fonts>'+
+    '<fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills>'+
+    '<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color auto="1"/></left><right style="thin"><color auto="1"/></right><top style="thin"><color auto="1"/></top><bottom style="thin"><color auto="1"/></bottom><diagonal/></border></borders>'+
+    '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="'+XSTY.length+'">'+XSTY.map(function(t){return t.replace('<xf ','<xf fillId="0" xfId="0" ');}).join("")+'</cellXfs></styleSheet>';
+  return xZip([
+    ["[Content_Types].xml",'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'],
+    ["_rels/.rels",'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+    ["xl/workbook.xml",'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="'+xEsc(opt.name||"PXK")+'" sheetId="1" r:id="rId1"/></sheets></workbook>'],
+    ["xl/_rels/workbook.xml.rels",'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'],
+    ["xl/styles.xml",styles],["xl/worksheets/sheet1.xml",sheet]]);
+}
+/* phiếu xuất kho ra Excel: 9 cột như mẫu 02-VT, mở ra sửa tiếp được */
+function pxkXlsxRows(d){
+  var co=PXK_CO[d.co]||PXK_CO.AM,dt=String(d.date||"").split("-"),tq=0,tr=0,R=[],H={};
+  d.lines.forEach(function(l){tq+=num(l.qty)||0;tr+=num(l.req)||num(l.qty)||0;});
+  var full=function(v,s){R.push([{v:v,s:s||0,span:9}]);};
+  R.push([{v:co.name,s:1,span:5},{v:"Mẫu số: 02 - VT",s:3,span:4}]);
+  R.push([{v:d.coAddr||co.addr,s:11,span:5},{v:"(Kèm theo Thông tư số 99/2025/TT-BTC ngày 27 tháng 10 năm 2025 của Bộ trưởng Bộ Tài chính)",s:11,span:4}]);H[1]=32;
+  R.push([{v:"Mã số thuế: "+co.mst,s:0,span:9}]);
+  full("");full("BIÊN BẢN GIAO HÀNG KIÊM PHIẾU XUẤT KHO",4);H[4]=28;
+  full("Ngày "+(dt[2]||"....")+" tháng "+(dt[1]||"....")+" năm "+(dt[0]||"........"),2);
+  R.push([{v:"Số: "+(d.no2||d.no||"")+(d.po?"     Theo PO: "+d.po:""),s:2,span:6},{v:"Nợ: "+(d.accNo||"............")+"     Có: "+(d.accCo||"............"),s:0,span:3}]);
+  full("- Họ tên người nhận hàng: "+(d.cust||""),1);full("- Địa chỉ (bộ phận): "+(d.addr||d.recvDept||""),11);H[R.length-1]=30;
+  full("- Lý do xuất kho: "+(d.reason||("xuất kho bán hàng "+(d.cust||""))));
+  if(co.giao){full("Bên giao hàng: "+co.giao);full("- MST bên giao: "+(co.giaoMst||""));full("- Địa chỉ bên giao: "+(co.giaoAddr||""),11);H[R.length-1]=30;}
+  full("- Xuất tại kho: "+(d.place||"")+"     Địa điểm: ................................................");
+  H[R.length]=34;
+  R.push([{v:"STT",s:7,down:1},{v:"Tên, nhãn hiệu, quy cách, phẩm chất vật tư, dụng cụ sản phẩm, hàng hóa",s:7,down:1},{v:"Mã số",s:7,down:1},{v:"Đơn vị tính",s:7,down:1},{v:"Số lượng",s:7,span:2},{v:"Còn lại",s:7,down:1},{v:"LOT No",s:7,down:1},{v:"Lưu ý",s:7,down:1}]);
+  R.push([{v:"",s:7},{v:"",s:7},{v:"",s:7},{v:"",s:7},{v:"Yêu cầu",s:7},{v:"Thực xuất",s:7},{v:"",s:7},{v:"",s:7},{v:"",s:7}]);
+  R.push(["A","B","C","D","1","2","3","4","5"].map(function(t){return {v:t,s:6};}));
+  d.lines.forEach(function(l,i){var rq=num(l.req)||num(l.qty)||0,q=num(l.qty)||0;
+    R.push([{v:String(i+1),s:6},{v:l.name||"",s:5},{v:l.part||"",s:6},{v:l.unit||"Cái",s:6},{v:rq,s:8},{v:q,s:9},{v:rq-q,s:8},{v:l.lot||"",s:7},{v:(l.box||"")+(l.note?" "+l.note:""),s:5}]);});
+  R.push([{v:"",s:5},{v:"Cộng",s:7},{v:"",s:5},{v:"",s:5},{v:tr,s:9},{v:tq,s:9},{v:tr-tq,s:8},{v:"",s:5},{v:"",s:5}]);
+  full("- Số chứng từ gốc kèm theo: ..............................................................................");
+  if(d.note)full("- Ghi chú: "+d.note);
+  full("Ngày ..... tháng ..... năm .........",10);
+  var sig=function(a,s){R.push([{v:a[0],s:s,span:2},{v:a[1],s:s,span:2},{v:a[2],s:s,span:2},{v:a[3],s:s,span:2},{v:a[4],s:s}]);};
+  sig(["Người lập phiếu","Người nhận hàng","Thủ kho","Bên vận chuyển","Bên giao hàng"],3);sig(["(Ký, họ tên)","(Ký, họ tên)","(Ký, họ tên)","(Ký, họ tên)","(Ký, họ tên)"],2);
+  full("");full("");full("");sig([d.by||"",d.receiver||"","","",""],2);
+  return {rows:R,heights:H};
+}
+function exportPxkXls(id){
+  var d=delivers.get(id);if(!d){toast("Không tìm thấy phiếu.");return;}
+  var x=pxkXlsxRows(d);
+  saveFile("phieu-xuat-kho-"+String(d.date||"")+"-"+String(d.no2||d.no||"").replace(/[^0-9A-Za-z-]/g,"")+".xlsx",xlsxBlob(x.rows,{cols:[5,34,15,8,10,10,9,15,22],heights:x.heights,name:"PXK"}));
+}
+function xh47In(e){
+  var t=e.target;if(!t||!t.dataset)return;
+  if(pxkForm&&t.dataset.pxkn){if(!pxkForm.name)pxkForm.name={};pxkForm.name[t.dataset.pxkn]=t.value;return;}
+  if(xhForm&&t.dataset.xhsfx!=null){if(!xhForm.sfx)xhForm.sfx={};xhForm.sfx[t.dataset.xhsfx]=t.value.replace(/[^0-9]/g,"");if(e.type==="change"){var el=$("#xh-src");if(el)el.innerHTML=xhSrcHtml();}return;}
+  if(xhForm&&t.dataset.xhs!=null&&e.type==="change"){var e2=$("#xh-src");if(e2)e2.innerHTML=xhSrcHtml();}
+}
+document.addEventListener("input",xh47In);document.addEventListener("change",xh47In);
+document.addEventListener("click",function(e){
+  var t=e.target.closest&&e.target.closest("[data-act]");if(!t)return;
+  if(t.dataset.act==="pxk-xls")exportPxkXls(t.dataset.id);
 });
 
 function render(){
