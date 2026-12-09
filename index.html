@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-+XuzzrxZwGJV1TeMsHII8kQMq5YLNXnXaOTQFQlfNg4=' 'sha256-a0T6JBBdtIeCmKi5Gv9v7YywWYEP/fQKAG9DTfeCuMM=' 'sha256-MVMn8GJDRoc5+Nxu0TnSr4n2CEbp/F0XHUanV6RCIJI='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-+XuzzrxZwGJV1TeMsHII8kQMq5YLNXnXaOTQFQlfNg4=' 'sha256-a0T6JBBdtIeCmKi5Gv9v7YywWYEP/fQKAG9DTfeCuMM=' 'sha256-yk46CLbm27QURxrpiuWs0ReGAgT0yraUKgoid6yXgtU='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ANMY N2P Warehouse Management System</title>
@@ -3653,7 +3653,7 @@ try{var sh0=parseFloat(localStorage.getItem("n2p-shift")||window.SHIFT_HOURS||8)
 function lotKey(v){return String(v||"").trim().toUpperCase().replace(/\s+/g,"");}
 function lotHash(p){return "lsx-"+encodeURIComponent(lotKey(p));}
 function lotSlips(k){var jl={};jobs.forEach(function(j){if(j.status!=="CANCEL"&&lotKey(j.prodLot)===k)jl[j.id]=1;});return Array.from(slips.values()).filter(function(s){return lotKey(s.prodLot)===k||(s.job&&jl[s.job]);}).sort(function(a,b){return a.createdAt<b.createdAt?-1:1;});}
-var CLIENT_VER="2026-12-09.53",srvVer=null,moldWarn="";
+var CLIENT_VER="2026-12-09.54",srvVer=null,moldWarn="";
 function sheetWarn(){return moldWarn?'<section class="card" style="border-color:var(--crit)"><h2>Sheet Khuôn đang lệch cột</h2><p>'+esc(moldWarn)+'</p><p class="hint">Danh sách khuôn tạm thời trống cho tới khi sửa xong. Dữ liệu trong sheet không bị xóa.</p></section>':"";}
 function verWarn(){
   if(memMode||srvVer===null||["QL","KT","QLSX","KH"].indexOf(myRole)<0)return "";
@@ -4717,7 +4717,7 @@ async function saveBom(){
   if(md){if(!String(md.code||"").trim()&&String(b.btp||"").trim())md.code=String(b.btp).trim().toUpperCase();
     if(!String(b.btp||"").trim()&&String(md.code||"").trim())b.btp=String(md.code).trim().toUpperCase();}
   pending++;writeSeq++;
-  try{var r=await api("saveBom",{bom:b});boms.set(r.bom.code,r.bom);mergeBom();bomEdit=null;toast("Đã lưu BOM "+r.bom.code+".");if(bomKey==="new"){location.hash="bom-"+encodeURIComponent(r.bom.code);return;}}
+  try{var r=await api("saveBom",{bom:b});boms.set(r.bom.code,r.bom);mergeBom();bomEdit=null;toast("Đã lưu BOM "+r.bom.code+"."+(r.dups?" Đã gỡ "+r.dups+" dòng trùng mã trong sheet BOMs.":""));if(bomKey==="new"){location.hash="bom-"+encodeURIComponent(r.bom.code);return;}}
   catch(e){toast(errMsg(e,"Không lưu được BOM."));}
   finally{pending--;}
   render();
