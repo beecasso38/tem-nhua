@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-+XuzzrxZwGJV1TeMsHII8kQMq5YLNXnXaOTQFQlfNg4=' 'sha256-a0T6JBBdtIeCmKi5Gv9v7YywWYEP/fQKAG9DTfeCuMM=' 'sha256-dcOf0Zqxj8vZek41TXOlmrpznKhrivS7X0uDSJoufpo='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-+XuzzrxZwGJV1TeMsHII8kQMq5YLNXnXaOTQFQlfNg4=' 'sha256-a0T6JBBdtIeCmKi5Gv9v7YywWYEP/fQKAG9DTfeCuMM=' 'sha256-MVMn8GJDRoc5+Nxu0TnSr4n2CEbp/F0XHUanV6RCIJI='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ANMY N2P Warehouse Management System</title>
@@ -3653,7 +3653,7 @@ try{var sh0=parseFloat(localStorage.getItem("n2p-shift")||window.SHIFT_HOURS||8)
 function lotKey(v){return String(v||"").trim().toUpperCase().replace(/\s+/g,"");}
 function lotHash(p){return "lsx-"+encodeURIComponent(lotKey(p));}
 function lotSlips(k){var jl={};jobs.forEach(function(j){if(j.status!=="CANCEL"&&lotKey(j.prodLot)===k)jl[j.id]=1;});return Array.from(slips.values()).filter(function(s){return lotKey(s.prodLot)===k||(s.job&&jl[s.job]);}).sort(function(a,b){return a.createdAt<b.createdAt?-1:1;});}
-var CLIENT_VER="2026-12-09.51",srvVer=null,moldWarn="";
+var CLIENT_VER="2026-12-09.53",srvVer=null,moldWarn="";
 function sheetWarn(){return moldWarn?'<section class="card" style="border-color:var(--crit)"><h2>Sheet Khuôn đang lệch cột</h2><p>'+esc(moldWarn)+'</p><p class="hint">Danh sách khuôn tạm thời trống cho tới khi sửa xong. Dữ liệu trong sheet không bị xóa.</p></section>':"";}
 function verWarn(){
   if(memMode||srvVer===null||["QL","KT","QLSX","KH"].indexOf(myRole)<0)return "";
@@ -7890,6 +7890,96 @@ function tdsxIn(e){
   if(tdsxRet&&t.dataset&&t.dataset.dr)tdsxRet[t.dataset.dr]=t.value;
 }
 document.addEventListener("input",tdsxIn);document.addEventListener("change",tdsxIn);
+
+/* ---------- bản .52: mã có # = BTP của một khuôn riêng (vd C93-757044#5, C93-757044#7), mỗi khuôn một BOM ---------- */
+function hashFix(code){var s=String(code||"").trim().toUpperCase().replace(/\s*#\s*/g,"#");return s.replace(/(#[0-9A-Z]+)\1+$/,"$1");}
+function hashOf(code){var m=/^(.+?)#([0-9A-Z]+)$/.exec(hashFix(code));return m?{base:m[1],tag:m[2].replace(/^0+(?=\d)/,"")}:null;}
+function bomOfPart(code){var p=normC(hashFix(code));if(!p)return null;var byCode=null,byBtp=null,byVar=null;boms.forEach(function(b){if(normC(b.code)===p)byCode=b;else if(normC(b.btp)===p){if(hashOf(b.code))byVar=b;else byBtp=b;}});return byCode||byBtp||byVar;}
+/* Các BOM theo khuôn của một mã gốc: BOM có mã dạng "mã gốc#số khuôn". */
+function bomVariants(b){
+  if(!b||hashOf(b.code))return [];var ks=[normC(b.code)];if(b.btp&&!hashOf(b.btp))ks.push(normC(b.btp));
+  return Array.from(boms.values()).filter(function(v){var h=hashOf(v.code);return v!==b&&h&&ks.indexOf(normC(h.base))>=0;}).sort(function(x,y){return x.code<y.code?-1:1;});
+}
+function moldsOfPart(code){
+  var p=normC(code),h=hashOf(code),live=Array.from(molds.values()).filter(function(m){return m&&!m.removed&&!m.deleted;});if(!p)return [];
+  if(h){var full=normC(hashFix(code)),nb=normC(h.base);
+    return live.filter(function(m){var t=hashOf(m.toolId);if(normC(hashFix(m.toolId))===full)return true;if(!t||t.tag!==h.tag)return false;
+      return normC(t.base)===nb||moldCavs(m).some(function(c){var cc=hashOf(c.part);return normC(cc?cc.base:c.part)===nb;});});}
+  var bp=normC(btpOf(code));
+  return live.filter(function(m){return moldCavs(m).some(function(c){var n=normC(c.part);return n===p||n===bp||normC(btpOf(c.part))===bp;});});
+}
+function bomParents(b){
+  var out=[],h=hashOf(b.code);
+  boms.forEach(function(p){if(p===b||normC(p.code)===normC(b.code))return;
+    if(h&&!hashOf(p.code)&&(normC(p.code)===normC(h.base)||normC(p.btp)===normC(h.base))){out.push(p);return;}
+    if((p.rows||[]).some(function(r){var cd=cdOf(r),c=hashFix(r.code);return cd!=="TP"&&cd!=="EP"&&cd!=="RUNNER"&&c&&(normC(c)===normC(b.code)||(!h&&bomSelf(b,c)&&!bomSelf(p,c)));}))out.push(p);});
+  return out;
+}
+function bomTreeRows(root,cur){
+  var R=[];
+  (function walk(b,lv,qty,unit,path){
+    var vs=bomVariants(b),h=hashOf(b.code),isMold=(b.rows||[]).some(function(r){return cdOf(r)==="EP";});
+    R.push({lv:lv,name:b.name||"",code:b.code,qty:qty,unit:unit||"",type:vs.length?"Thành phẩm · "+vs.length+" khuôn":h?"BTP ép · khuôn #"+h.tag:isMold?"Ép nhựa":"Lắp ráp",bom:b,mold:vs.length?"":h?b.code:isMold?(b.btp||b.code):"",machine:b.machine||"",cur:cur&&normC(cur.code)===normC(b.code)});
+    if(lv>=8)return;
+    var done={};
+    (b.rows||[]).map(function(r,i){return {r:r,i:i,o:(CDI[cdOf(r)]||{i:99}).i};}).sort(function(x,y){return x.o-y.o||x.i-y.i;}).forEach(function(x){
+      var r=x.r,cd=cdOf(r);if(cd==="TP")return;
+      if(cd==="RUNNER"){if(!vs.length&&(num(r.qty)>0||r.name))R.push({lv:lv+1,name:r.name||"Cuống keo",code:"",qty:String(r.qty||"").trim(),unit:r.unit||"gram",type:"Cuống keo (runner)"});return;}
+      var code=hashFix(r.code),q=String(r.qty||"").trim(),ch=hashOf(code);
+      if(cd==="EP"){if(vs.length)return;R.push({lv:lv+1,name:r.name||r.material||"Nhựa",code:code,qty:q,unit:r.unit||"gram",type:"Nhựa"});return;}
+      if(cd==="MOLD"&&!ch&&(!code||bomSelf(b,code))){if(vs.length)return;if(code&&normC(code)!==normC(b.code))R.push({lv:lv+1,name:r.name||"Chi tiết ép ra",code:code,qty:q||"1",unit:r.unit||"cái",type:"Chi tiết ép (BTP)",mold:code});return;}
+      var c=code?bomChildBom(b,code):null;
+      if(c&&path.indexOf(normC(c.code))<0){done[normC(c.code)]=1;walk(c,lv+1,q||"1",r.unit||"",path.concat([normC(c.code)]));return;}
+      R.push({lv:lv+1,name:r.name||(CDI[cd]||{}).label||"",code:code,qty:q,unit:r.unit||"",type:ch?"BTP ép · khuôn #"+ch.tag:cd==="MOLD"?"Chi tiết ép":cd==="CUM"?"Cụm con":((CDI[cd]||{}).label||"Vật tư"),mold:cd==="MOLD"||cd==="CUM"?code:"",need:(cd==="MOLD"||cd==="CUM")&&code?{code:code,name:r.name||""}:null});
+    });
+    vs.forEach(function(v){var k=normC(v.code);if(done[k]||path.indexOf(k)>=0)return;walk(v,lv+1,"1","",path.concat([k]));});
+  })(root,1,"1","",[normC(root.code)]);
+  return R;
+}
+var bomTreeHtml51=bomTreeHtml;
+bomTreeHtml=function(b){return bomTreeHtml51(b).replace('<p class="hint">Cây dựng từ các BOM đã lưu:','<p class="hint"><b>Mã có dấu #</b> (vd C93-757044#5, C93-757044#7) là BTP của từng khuôn: mỗi khuôn lập một BOM riêng với mã có # (khuôn có cuống keo thì thêm dòng Runner, khuôn hot runner thì không). Cột Khuôn của mã có # chỉ hiện đúng khuôn mang số đó. BOM mã gốc (không #) tự nhận các BOM có # làm bậc dưới.</p><p class="hint">Cây dựng từ các BOM đã lưu:');};
+
+/* ---------- bản .53: nhập nhiều BOM từ file .json (Quản lý, IQC/QA) ---------- */
+var bomImp={list:null,busy:false,msg:"",done:0,errs:[]};
+function bomImpNew(){return (bomImp.list||[]).filter(function(b){return !boms.has(b.code);});}
+function bomImpHtml(){
+  if(!canBom())return "";
+  var h='<section class="card"><div class="row" style="justify-content:space-between"><h2>Nhập BOM từ file</h2><label class="btn small ghost">Chọn file .json<input type="file" accept=".json,application/json" id="bom-imp-file" hidden></label></div>';
+  if(bomImp.msg)h+='<p class="note">'+esc(bomImp.msg)+'</p>';
+  if(bomImp.list){var nw=bomImpNew();
+    h+='<p>File có <b>'+bomImp.list.length+'</b> BOM, trong đó <b>'+nw.length+'</b> mã chưa có trên app'+(bomImp.list.length-nw.length?' ('+(bomImp.list.length-nw.length)+' mã đã có BOM sẽ được bỏ qua, không ghi đè)':'')+'.</p>'+
+      '<div class="scroll"><table><thead><tr><th>Mã</th><th>Tên</th><th>Mã BTP</th><th class="n">Số dòng</th><th></th></tr></thead><tbody>'+bomImp.list.map(function(b){return '<tr><td><b>'+esc(b.code)+'</b></td><td>'+esc(b.name||"")+'</td><td>'+esc(b.btp||"")+'</td><td class="n">'+(b.rows||[]).length+'</td><td>'+(boms.has(b.code)?'<span class="pill">Đã có</span>':'<span class="pill ok">Mới</span>')+'</td></tr>';}).join("")+'</tbody></table></div>'+
+      '<div class="row"><button type="button" class="btn" data-act="bom-imp-run"'+(bomImp.busy||!nw.length?' disabled':'')+'>'+(bomImp.busy?'Đang nhập '+bomImp.done+'/'+nw.length+'…':'Nhập '+nw.length+' BOM mới')+'</button><button type="button" class="btn ghost" data-act="bom-imp-x"'+(bomImp.busy?' disabled':'')+'>Thôi</button></div>';}
+  else h+='<p class="hint">Dùng khi cần tạo nhiều BOM một lúc từ file đã soạn sẵn. Mã đã có BOM thì bỏ qua, không ghi đè.</p>';
+  return h+'</section>';
+}
+function bomImpRead(file){
+  var rd=new FileReader();
+  rd.onload=function(){try{var d=JSON.parse(String(rd.result||""));if(!d||d.kind!=="bom-import"||!Array.isArray(d.boms))throw 0;
+      bomImp.list=d.boms.filter(function(b){return b&&b.code&&Array.isArray(b.rows);}).slice(0,200).map(function(b){b.code=String(b.code).trim().toUpperCase().replace(/\s+/g,"");return b;});bomImp.msg="";bomImp.errs=[];}
+    catch(e){bomImp.list=null;bomImp.msg="File này không phải file BOM để nhập.";}
+    render();};
+  rd.readAsText(file);
+}
+async function bomImpRun(){
+  var nw=bomImpNew();if(!nw.length||bomImp.busy)return;
+  if(memMode){toast("Chưa kết nối máy chủ.");return;}
+  bomImp.busy=true;bomImp.done=0;bomImp.errs=[];pending++;writeSeq++;render();
+  for(var i=0;i<nw.length;i++){
+    try{var r=await api("saveBom",{bom:nw[i]});boms.set(r.bom.code,r.bom);}
+    catch(e){bomImp.errs.push(nw[i].code+": "+errMsg(e,"không lưu được"));}
+    bomImp.done=i+1;render();
+  }
+  pending--;bomImp.busy=false;try{mergeBom();}catch(e){}
+  bomImp.msg="Đã nhập "+(nw.length-bomImp.errs.length)+" BOM."+(bomImp.errs.length?" Lỗi: "+bomImp.errs.join("; "):"");
+  if(!bomImp.errs.length)bomImp.list=null;
+  render();
+}
+var viewBomList52=viewBomList;
+viewBomList=function(){return viewBomList52()+bomImpHtml();};
+document.addEventListener("change",function(e){var t=e.target;if(t&&t.id==="bom-imp-file"&&t.files&&t.files[0])bomImpRead(t.files[0]);});
+document.addEventListener("click",function(e){var t=e.target.closest&&e.target.closest("[data-act]");if(!t)return;
+  if(t.dataset.act==="bom-imp-run")guard(bomImpRun);else if(t.dataset.act==="bom-imp-x"){bomImp.list=null;bomImp.msg="";render();}});
 
 function render(){
   if(needLogin){renderBanner();$("#view").innerHTML=view==="home"?viewHome(true):viewLogin();return;}
