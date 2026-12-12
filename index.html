@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-+XuzzrxZwGJV1TeMsHII8kQMq5YLNXnXaOTQFQlfNg4=' 'sha256-a0T6JBBdtIeCmKi5Gv9v7YywWYEP/fQKAG9DTfeCuMM=' 'sha256-ikjsOEUsDVzUyJPURbgXd9SLNd77bqjowv4sb4E0D+M='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-+XuzzrxZwGJV1TeMsHII8kQMq5YLNXnXaOTQFQlfNg4=' 'sha256-a0T6JBBdtIeCmKi5Gv9v7YywWYEP/fQKAG9DTfeCuMM=' 'sha256-gwTdgCDaORDGP2o9P9lUCcX+GIsRLw0MSe61FzIuaRU='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ANMY N2P Warehouse Management System</title>
@@ -3654,7 +3654,7 @@ try{var sh0=parseFloat(localStorage.getItem("n2p-shift")||window.SHIFT_HOURS||8)
 function lotKey(v){return String(v||"").trim().toUpperCase().replace(/\s+/g,"");}
 function lotHash(p){return "lsx-"+encodeURIComponent(lotKey(p));}
 function lotSlips(k){var jl={};jobs.forEach(function(j){if(j.status!=="CANCEL"&&lotKey(j.prodLot)===k)jl[j.id]=1;});return Array.from(slips.values()).filter(function(s){return lotKey(s.prodLot)===k||(s.job&&jl[s.job]);}).sort(function(a,b){return a.createdAt<b.createdAt?-1:1;});}
-var CLIENT_VER="2026-12-11.61",srvVer=null,moldWarn="";
+var CLIENT_VER="2026-12-11.62",srvVer=null,moldWarn="";
 function sheetWarn(){return moldWarn?'<section class="card" style="border-color:var(--crit)"><h2>Sheet Khuôn đang lệch cột</h2><p>'+esc(moldWarn)+'</p><p class="hint">Danh sách khuôn tạm thời trống cho tới khi sửa xong. Dữ liệu trong sheet không bị xóa.</p></section>':"";}
 function verWarn(){
   if(memMode||srvVer===null||["QL","KT","QLSX","KH"].indexOf(myRole)<0)return "";
@@ -8192,11 +8192,15 @@ viewCreate=function(){return (thtCan()?'<section class="card"><div class="row" s
 
 function thtWaitN(){return myRole==="QL"?thtTems.filter(function(t){return t&&!t.void&&t.manual&&t.conf!=="OK"&&t.conf!=="NG";}).length:0;}
 /* ---------- bản .58: tem tạm tại máy cho khuôn nhiều mã – chọn mã cần in, gộp nhiều mã vào một tem hoặc mỗi mã một tem ---------- */
-function sxFam(m){var r=sxRun(m);if(!r||!String(r.part||"").trim())return null;var fm=null;try{fm=famOf(r.part);}catch(e){}return fm&&fm.cavs&&fm.cavs.length>1?fm:null;}
+function sxSplit(v){var seen={},out=[];String(v||"").toUpperCase().split(/[\/,;+&\n]+|\s{2,}/).forEach(function(p){p=tidyCode(p.trim());var k=normC(p);if(k&&!seen[k]){seen[k]=1;out.push(p);}});return out.slice(0,8);}
+function sxFam(m){var r=sxRun(m);if(!r||!String(r.part||"").trim())return null;var fm=null,p0=sxSplit(r.part)[0]||"";try{fm=famOf(p0);}catch(e){}return fm&&fm.cavs&&fm.cavs.length>1?fm:null;}
+/* Mã in trên tem: ô gõ tay (nếu có) > các mã đã tick của khuôn nhiều mã > mã đang khai cho máy (tách theo dấu /). */
 function sxCodes(m){
-  var r=sxRun(m),f=sxState(m),fm=sxFam(m),main=tidyCode((r&&r.part)||"");
-  if(!fm)return main?[main]:[];
-  if(!f.codes||f.codesFor!==fm.tool+"|"+main){f.codes={};f.codesFor=fm.tool+"|"+main;fm.cavs.forEach(function(c){f.codes[normC(c.part)]=c===fm.hit;});}
+  var r=sxRun(m),f=sxState(m),fm=sxFam(m),main=sxSplit((r&&r.part)||"");
+  var typed=sxSplit(f.ptxt||"");if(typed.length)return typed;
+  if(!fm)return main;
+  var sig=fm.tool+"|"+main.join("/");
+  if(!f.codes||f.codesFor!==sig){f.codes={};f.codesFor=sig;var mk=main.map(normC);fm.cavs.forEach(function(c){f.codes[normC(c.part)]=mk.indexOf(normC(c.part))>=0||c===fm.hit;});}
   return fm.cavs.filter(function(c){return f.codes[normC(c.part)];}).map(function(c){return tidyCode(c.part);});
 }
 var sxCanvas57=sxCanvas;
@@ -8254,7 +8258,9 @@ sxCanvas=function(m,r,f,i,n){
 };
 var sxCard60=sxCard;
 sxCard=function(m){var h=sxCard60(m);if(!h)return h;var f=sxState(m);
-  return h.replace('<div class="grid">','<div class="grid"><label class="f">Tên công nhân đứng máy<input data-sx="op" value="'+esc(f.op||"")+'" maxlength="40" autocomplete="off" placeholder="Bỏ trống để ghi tay"></label>');};
+  var r=sxRun(m),cur=sxSplit((r&&r.part)||"").join(" / ");
+  return h.replace('<div class="grid">','<div class="grid"><label class="f full">Mã hàng in trên tem <span class="hint">(gõ để đổi; nhiều mã cách nhau bằng dấu /; bỏ trống thì lấy mã đang khai cho máy'+(sxFam(m)?' hoặc các mã đã tick':'')+')</span><input data-sx="ptxt" value="'+esc(f.ptxt||"")+'" maxlength="120" autocapitalize="characters" autocomplete="off" placeholder="'+esc(cur||"C59-798557 / C60-798559")+'"></label><label class="f">Tên công nhân đứng máy<input data-sx="op" value="'+esc(f.op||"")+'" maxlength="40" autocomplete="off" placeholder="Bỏ trống để ghi tay"></label>');};
+document.addEventListener("input",function(e){var t=e.target;if(t&&t.dataset&&t.dataset.sx==="ptxt"&&sxForm)setTimeout(sxFamUpd,0);});
 function render(){
   if(needLogin){renderBanner();$("#view").innerHTML=view==="home"?viewHome(true):viewLogin();return;}
   if(isWorker()&&view!=="may"){view="may";curMachine="";}
