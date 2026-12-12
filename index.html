@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-+XuzzrxZwGJV1TeMsHII8kQMq5YLNXnXaOTQFQlfNg4=' 'sha256-a0T6JBBdtIeCmKi5Gv9v7YywWYEP/fQKAG9DTfeCuMM=' 'sha256-gwTdgCDaORDGP2o9P9lUCcX+GIsRLw0MSe61FzIuaRU='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-+XuzzrxZwGJV1TeMsHII8kQMq5YLNXnXaOTQFQlfNg4=' 'sha256-a0T6JBBdtIeCmKi5Gv9v7YywWYEP/fQKAG9DTfeCuMM=' 'sha256-5cBizdEk1aUGwGkwBXu8CvSlv2oGL8ineQHcX5A1dcQ='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ANMY N2P Warehouse Management System</title>
@@ -928,7 +928,7 @@ function viewPqc(){
       '<label class="f">Lỗi<input data-png="item" data-i="'+gi+'" value="'+esc(g.item||"")+'" placeholder="Bavia, lõm, trầy…"'+(ro?" disabled":"")+'></label>'+
       '<label class="f">Số lượng<input data-png="qty" data-i="'+gi+'" value="'+esc(g.qty||"")+'" inputmode="numeric"'+(ro?" disabled":"")+'></label>'+
       '<label class="f full">Mô tả<input data-png="note" data-i="'+gi+'" value="'+esc(g.note||"")+'"'+(ro?" disabled":"")+'></label></div>'+
-      '<div class="row"><span data-img="'+esc(g.img||"")+'" class="bomthumb"></span>'+(ro?'':'<label class="btn small ghost" style="cursor:pointer">'+(g.img?"Đổi ảnh":"Chụp / chọn ảnh")+'<input type="file" accept="image/*" capture="environment" data-pngimg="'+gi+'" hidden></label><button type="button" class="btn small ghost" data-act="png-del" data-i="'+gi+'">Xóa lỗi này</button>')+'</div></div>';}).join("");
+      '<div class="row"><span data-img="'+esc(g.img||"")+'" class="bomthumb"></span>'+(ro?'':'<label class="btn small ghost" style="cursor:pointer">'+(g.img?"Đổi ảnh":"Chụp / chọn ảnh")+'<input type="file" accept="image/*" data-pngimg="'+gi+'" hidden></label><button type="button" class="btn small ghost" data-act="png-del" data-i="'+gi+'">Xóa lỗi này</button>')+'</div></div>';}).join("");
   if(!ro)h+='<div class="row"><button type="button" class="btn small ghost" data-act="png-add">Thêm lỗi ngoại quan</button></div>';
   h+='<label class="f full" style="margin-top:10px">Remark / ghi chú chung<input data-pc="note" value="'+esc(p.note||"")+'"'+(ro?" disabled":"")+'></label>';
   if(!ro)h+='<div class="row" style="margin-top:10px"><button type="button" class="btn" data-act="pqc-save">Lưu phiếu</button>'+
@@ -1431,7 +1431,7 @@ async function moldSync(){
 function viewMoldMap(){
   var noloc=liveMolds().filter(function(m){return !m.loc;});
   var h='<section class="card"><div class="row" style="justify-content:space-between"><h2>Kho khuôn – sơ đồ kệ</h2><span class="row">'+
-    (canMold()?'<label class="btn small ghost" style="cursor:pointer">Quét bảng khuôn<input type="file" accept="image/*" capture="environment" data-mlscan="1" hidden></label>':'')+
+    (canMold()?'<label class="btn small ghost" style="cursor:pointer">Quét bảng khuôn<input type="file" accept="image/*" data-mlscan="1" hidden></label>':'')+
     '<a class="btn small ghost" href="#khuon">Danh sách khuôn</a></span></div>'+
     '<p class="hint">Kệ A–F: mỗi kệ 2 cột × 3 hàng (A1.1 → A2.3). Khu G: khuôn to để dưới đất, 5 hàng, mỗi hàng tối đa 6 khuôn.'+(canMold()?' Bấm một ô để đặt khuôn vào đó.':'')+'</p>'+
     '<p class="hint" id="ml-status"></p>';
@@ -3654,7 +3654,7 @@ try{var sh0=parseFloat(localStorage.getItem("n2p-shift")||window.SHIFT_HOURS||8)
 function lotKey(v){return String(v||"").trim().toUpperCase().replace(/\s+/g,"");}
 function lotHash(p){return "lsx-"+encodeURIComponent(lotKey(p));}
 function lotSlips(k){var jl={};jobs.forEach(function(j){if(j.status!=="CANCEL"&&lotKey(j.prodLot)===k)jl[j.id]=1;});return Array.from(slips.values()).filter(function(s){return lotKey(s.prodLot)===k||(s.job&&jl[s.job]);}).sort(function(a,b){return a.createdAt<b.createdAt?-1:1;});}
-var CLIENT_VER="2026-12-11.62",srvVer=null,moldWarn="";
+var CLIENT_VER="2026-12-12.64",srvVer=null,moldWarn="";
 function sheetWarn(){return moldWarn?'<section class="card" style="border-color:var(--crit)"><h2>Sheet Khuôn đang lệch cột</h2><p>'+esc(moldWarn)+'</p><p class="hint">Danh sách khuôn tạm thời trống cho tới khi sửa xong. Dữ liệu trong sheet không bị xóa.</p></section>':"";}
 function verWarn(){
   if(memMode||srvVer===null||["QL","KT","QLSX","KH"].indexOf(myRole)<0)return "";
@@ -5647,7 +5647,7 @@ function viewCond(){
     '<label class="f">Mã hàng<input data-cd="part" value="'+esc(c.part)+'" autocapitalize="characters" autocomplete="off"></label>'+
     (canScan()?'<div class="full row"><button type="button" class="btn small" data-act="cd-scanlot">Quét QR lot sản xuất</button></div>':'')+
     (k&&due!=null?'<p class="'+(due>150?"note":"hint")+' full">Lần ghi gần nhất của lot này cách đây '+(due>=60?Math.floor(due/60)+" giờ "+(due%60)+" phút":due+" phút")+'.'+(due>150?" Đã quá 2 tiếng rưỡi.":"")+'</p>':'')+
-    '<div class="full drop"><p class="hint"><b>Chụp màn hình máy ép</b> (trang có thời gian chu kỳ). '+(hasOcr?'App tự đọc số, bạn kiểm lại trước khi lưu.':'Chưa bật đọc ảnh bằng AI, nhập tay các ô bên dưới.')+'</p><label class="btn small'+(hasOcr?'':' ghost')+'" for="cd-file">Chụp hoặc chọn ảnh</label><input type="file" id="cd-file" accept="image/*" capture="environment" hidden><p class="hint" id="cd-status" aria-live="polite">'+esc(condBusy||(c.photo?"Đã lưu ảnh màn hình.":""))+'</p></div>'+
+    '<div class="full drop"><p class="hint"><b>Chụp màn hình máy ép</b> (trang có thời gian chu kỳ). '+(hasOcr?'App tự đọc số, bạn kiểm lại trước khi lưu.':'Chưa bật đọc ảnh bằng AI, nhập tay các ô bên dưới.')+'</p><label class="btn small'+(hasOcr?'':' ghost')+'" for="cd-file">Chụp hoặc chọn ảnh</label><input type="file" id="cd-file" accept="image/*" hidden><p class="hint" id="cd-status" aria-live="polite">'+esc(condBusy||(c.photo?"Đã lưu ảnh màn hình.":""))+'</p></div>'+
     (c.part&&!std?'<p class="note full">Mã '+esc(c.part)+' chưa có điều kiện ép chuẩn trong tab DK_EpChuan. Vẫn lưu được, kết quả ghi là chưa có chuẩn.</p>':std?'<p class="hint full">Điều kiện chuẩn: sai số ± '+esc(std.tol||"10")+'%'+(std.m4?' · 4M số '+esc(std.m4):'')+(std.date?' · duyệt '+esc(std.date):'')+'.</p>':'')+
     '<div class="full scroll"><table><thead><tr><th>Thông số</th><th>Đang chạy</th><th>Chuẩn</th><th></th></tr></thead><tbody>'+CF.map(function(f){var v=numOr(c.vals[f[0]]),d=condDiff(std,f[0],v);return '<tr><td>'+esc(f[1])+' ('+f[2]+')</td><td><input data-cv="'+f[0]+'" inputmode="decimal" style="width:96px" value="'+esc(c.vals[f[0]]==null?"":c.vals[f[0]])+'"></td><td>'+esc(std&&std[f[0]]?std[f[0]]:"—")+'</td><td id="cvd-'+f[0]+'">'+condPill(std,f[0],v)+'</td></tr>';}).join("")+'</tbody></table></div>'+
     (c.tcylAll?'<p class="hint full">Nhiệt các vùng xi lanh đọc được: '+esc(c.tcylAll)+'</p>':'')+
@@ -5706,7 +5706,7 @@ function home25(){
 }
 function load25(r){
   tcx=Array.isArray(r.tcx)?r.tcx:[];kcs=Array.isArray(r.kcs)?r.kcs:[];dkc=Array.isArray(r.dkc)?r.dkc:[];strictRule=!!r.strictRule;
-  m4s.clear();(r.m4s||[]).forEach(function(v){if(v&&v.id)m4s.set(v.id,v);});hops.clear();(r.hops||[]).forEach(function(v){if(v&&v.id)hops.set(v.id,v);});conds.clear();(r.conds||[]).forEach(function(v){if(v&&v.id)conds.set(v.id,v);});
+  m4s.clear();(r.m4s||[]).forEach(function(v){if(v&&v.id)m4s.set(v.id,v);});kcsReps.clear();(r.dryReps||[]).forEach(function(v){if(v&&v.id&&v.spec&&Array.isArray(v.conds))kcsReps.set(v.id,v);});hops.clear();(r.hops||[]).forEach(function(v){if(v&&v.id)hops.set(v.id,v);});conds.clear();(r.conds||[]).forEach(function(v){if(v&&v.id)conds.set(v.id,v);});
 }
 function scanLot25(cb){scanQR("Quét mã QR lot sản xuất",function(x){var m=/#?(?:lsx|tram)-([^\s#?&]+)/i.exec(String(x||""));if(!m)return;var k=m[1];try{k=decodeURIComponent(k);}catch(e){}k=lotKey(k);if(!k)return;cb(k);render();return true;});}
 document.addEventListener("click",function(e){
@@ -8261,6 +8261,197 @@ sxCard=function(m){var h=sxCard60(m);if(!h)return h;var f=sxState(m);
   var r=sxRun(m),cur=sxSplit((r&&r.part)||"").join(" / ");
   return h.replace('<div class="grid">','<div class="grid"><label class="f full">Mã hàng in trên tem <span class="hint">(gõ để đổi; nhiều mã cách nhau bằng dấu /; bỏ trống thì lấy mã đang khai cho máy'+(sxFam(m)?' hoặc các mã đã tick':'')+')</span><input data-sx="ptxt" value="'+esc(f.ptxt||"")+'" maxlength="120" autocapitalize="characters" autocomplete="off" placeholder="'+esc(cur||"C59-798557 / C60-798559")+'"></label><label class="f">Tên công nhân đứng máy<input data-sx="op" value="'+esc(f.op||"")+'" maxlength="40" autocomplete="off" placeholder="Bỏ trống để ghi tay"></label>');};
 document.addEventListener("input",function(e){var t=e.target;if(t&&t.dataset&&t.dataset.sx==="ptxt"&&sxForm)setTimeout(sxFamUpd,0);});
+/* ---------- bản .63: nhập bảng quản lý thay đổi 4M từ file (IQA, Quản lý) ---------- */
+var m4Imp={list:null,busy:false,msg:"",done:0,errs:[]};
+function m4ImpNew(){return (m4Imp.list||[]).filter(function(x){return !m4s.has(x.id);});}
+function m4ImpHtml(){
+  if(!canM4())return "";
+  var h='<section class="card"><div class="row" style="justify-content:space-between"><h2>Nhập bảng 4M từ file</h2><label class="btn small ghost">Chọn file .json<input type="file" accept=".json,application/json" id="m4-imp-file" hidden></label></div>';
+  if(m4Imp.msg)h+='<p class="note">'+esc(m4Imp.msg)+'</p>';
+  if(m4Imp.list){var nw=m4ImpNew();
+    h+='<p>File có <b>'+m4Imp.list.length+'</b> dòng thay đổi 4M, <b>'+nw.length+'</b> dòng chưa có trên app'+(m4Imp.list.length-nw.length?' ('+(m4Imp.list.length-nw.length)+' dòng đã nhập trước đó sẽ bỏ qua)':'')+'.</p>'+
+      '<div class="row"><button type="button" class="btn" data-act="m4-imp-run"'+(m4Imp.busy||!nw.length?' disabled':'')+'>'+(m4Imp.busy?'Đang nhập '+m4Imp.done+'/'+nw.length+'…':'Nhập '+nw.length+' dòng')+'</button><button type="button" class="btn ghost" data-act="m4-imp-x"'+(m4Imp.busy?' disabled':'')+'>Thôi</button></div>';}
+  else h+='<p class="hint">Dùng để đưa bảng quản lý thay đổi 4M (mẫu SX-QT-08/M01) đang theo dõi bằng Excel lên app. Dòng đã nhập rồi thì bỏ qua, nhập lại không bị trùng.</p>';
+  return h+'</section>';
+}
+function m4ImpRead(file){
+  var rd=new FileReader();
+  rd.onload=function(){try{var d=JSON.parse(String(rd.result||""));if(!d||d.kind!=="m4-import"||!Array.isArray(d.rows))throw 0;
+      m4Imp.list=d.rows.filter(function(x){return x&&/^[0-9a-z]{6}$/.test(String(x.id||""))&&x.model&&x.content&&/^\d{4}-\d\d-\d\d$/.test(String(x.date||""));}).slice(0,1000);m4Imp.msg="";m4Imp.errs=[];}
+    catch(e){m4Imp.list=null;m4Imp.msg="File này không phải file bảng 4M để nhập.";}
+    render();};
+  rd.readAsText(file);
+}
+async function m4ImpRun(){
+  var nw=m4ImpNew();if(!nw.length||m4Imp.busy)return;
+  if(memMode){toast("Chưa kết nối máy chủ.");return;}
+  m4Imp.busy=true;m4Imp.done=0;m4Imp.errs=[];pending++;writeSeq++;render();
+  for(var i=0;i<nw.length;i++){
+    try{var r=await api("m4Save",{m:Object.assign({},nw[i],{imp:true})});m4s.set(r.m4.id,r.m4);}
+    catch(e){m4Imp.errs.push("STT "+nw[i].stt+": "+errMsg(e,"không lưu được"));}
+    m4Imp.done=i+1;if(i%5===4||i===nw.length-1)render();
+  }
+  pending--;m4Imp.busy=false;
+  m4Imp.msg="Đã nhập "+(nw.length-m4Imp.errs.length)+" dòng thay đổi 4M."+(m4Imp.errs.length?" Lỗi: "+m4Imp.errs.slice(0,5).join("; "):"");
+  if(!m4Imp.errs.length)m4Imp.list=null;
+  render();
+}
+var view4m62=view4m;
+view4m=function(){return view4m62()+m4ImpHtml();};
+document.addEventListener("change",function(e){var t=e.target;if(t&&t.id==="m4-imp-file"&&t.files&&t.files[0]){m4ImpRead(t.files[0]);t.value="";}});
+document.addEventListener("click",function(e){var t=e.target.closest&&e.target.closest("[data-act]");if(!t)return;
+  if(t.dataset.act==="m4-imp-run")guard(m4ImpRun);else if(t.dataset.act==="m4-imp-x"){m4Imp.list=null;m4Imp.msg="";render();}});
+
+/* ---------- bản .64: báo cáo kiểm chứng điều kiện sấy nhựa (Resin test report), gắn với mã hàng ---------- */
+var kcsReps=new Map(),kcsEdit=null,curKcs="",kcsImp={list:null,busy:false,msg:"",done:0,errs:[]};
+function kcsCan(){return myRole==="IQC"||myRole==="QL";}
+function kcsLive(){return Array.from(kcsReps.values()).filter(function(x){return x&&!x.void;}).sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:(a.parts[0]||"")<(b.parts[0]||"")?-1:1;});}
+function kcsForPart(code){var ks=[normC(code)];try{var b=btpOf(code),t=tpOf(code);if(b)ks.push(normC(String(b).replace(/#.*$/,"")));if(t)ks.push(normC(t));}catch(e){}return kcsLive().filter(function(r){return (r.parts||[]).some(function(p){return ks.indexOf(normC(p))>=0;});});}
+function kcsSpecText(r){var s=r.spec||{};return (s.temp?s.temp+"°C":"")+(s.hours?" / "+s.hours+"H":"")+(s.hum?" · độ ẩm "+s.hum+"%":"");}
+function kcsNew(){var c=function(){return {temp:"",time:"",app:"",hum:"",weight:"",judge:"",photo:""};};return {id:genSlipId(),isNew:true,date:today(),parts:"",resin:"",cust:"",conds:[c(),c(),c(),c()],maker:{temp:"",time:"",hum:""},spec:{temp:"",hours:"",hum:""},resultPhoto:"",doc:"",note:""};}
+function kcsThumb(id,h){return id?'<span class="kcsthumb" data-img="'+esc(id)+'" data-h="'+(h||110)+'"></span>':'';}
+function kcsThumbs(){$$(".kcsthumb").forEach(function(el){var id=el.dataset.img;if(!id||el.firstChild)return;getImg(id).then(function(u){if(el.firstChild)return;var a=document.createElement("a");a.href=u;a.target="_blank";a.rel="noopener";var im=document.createElement("img");im.src=u;im.alt="Ảnh kiểm chứng";im.style.cssText="max-height:"+(+el.dataset.h||110)+"px;max-width:100%;border-radius:4px;border:1px solid #ccc;display:block;margin:auto";a.appendChild(im);el.appendChild(a);}).catch(function(){el.textContent="Không tải được ảnh";});});}
+var KCS_TD='border:1px solid #333;padding:6px 8px;text-align:center;vertical-align:middle;',KCS_TH=KCS_TD+'background:#dbe5f1;font-weight:700;';
+/* Bảng theo đúng mẫu RESIN TEST REPORT; ed=true thì các ô là ô nhập. */
+function kcsTable(r,ed){
+  var inp=function(k,v,w,ph){return ed?'<input data-kc="'+k+'" value="'+esc(v||"")+'" autocomplete="off" placeholder="'+esc(ph||"")+'" style="width:'+(w||"100%")+';min-width:0;text-align:center">':esc(v||"");};
+  var c=r.conds,row=function(label,fn,extra){return '<tr><td style="'+KCS_TH+'">'+label+'</td>'+c.map(function(x,i){return '<td style="'+KCS_TD+'">'+fn(x,i)+'</td>';}).join("")+(extra||"")+'</tr>';};
+  var parts=Array.isArray(r.parts)?r.parts.join(", "):r.parts;
+  var h='<div style="overflow:auto"><table style="border-collapse:collapse;width:100%;min-width:760px;font-size:14px"><thead><tr><td colspan="6" style="'+KCS_TD+'font-size:1.4em;font-weight:800;background:#1f3a68;color:#fff">RESIN TEST REPORT</td></tr></thead><tbody>'+
+    '<tr><td rowspan="2" style="'+KCS_TH+'width:13%">Division</td><td colspan="4" style="'+KCS_TD+'font-weight:700">Frame '+(ed?'<input data-kc="parts" value="'+esc(parts||"")+'" autocapitalize="characters" autocomplete="off" placeholder="C59-798563, C60-798566" list="kcs-parts" style="width:70%">':'<b>'+esc(parts||"")+'</b>')+'</td><td style="'+KCS_TH+'width:19%">RESULT</td></tr>'+
+    '<tr>'+c.map(function(x,i){return '<td style="'+KCS_TD+'font-weight:700">'+(ed?'<input data-kc="c'+i+'.temp" value="'+esc(x.temp)+'" inputmode="decimal" placeholder="60" style="width:44px;text-align:center">°C / <input data-kc="c'+i+'.time" value="'+esc(x.time)+'" inputmode="decimal" placeholder="1,5" style="width:44px;text-align:center">H':(x.temp||x.time?esc(x.temp)+'°C / '+esc(x.time)+'H':''))+'</td>';}).join("")+
+      '<td rowspan="'+(ed||r.resultPhoto?3:2)+'" style="'+KCS_TD+'font-weight:700;color:#1565c0">SPEC:<br>DRY: '+inp("spec.temp",r.spec.temp,"52px","60")+'°C<br>TIME: '+inp("spec.hours",r.spec.hours,"52px","2,5")+'H<br>HUM: ≤'+inp("spec.hum",r.spec.hum,"60px","0,04")+'%</td></tr>'+
+    '<tr><td style="'+KCS_TH+'">Maker Recommendation</td><td colspan="2" style="'+KCS_TD+'">Drying temperature: '+inp("maker.temp",r.maker.temp,"52px","80")+'°C</td><td style="'+KCS_TD+'">Drying time: '+inp("maker.time",r.maker.time,"52px","1,5")+' hours</td><td style="'+KCS_TD+'">Humidity %: '+inp("maker.hum",r.maker.hum,"84px","0,03-0,12")+'</td></tr>'+
+    '<tr><td style="'+KCS_TH+'">Photo</td>'+c.map(function(x,i){return '<td style="'+KCS_TD+'">'+kcsThumb(x.photo)+(ed?'<label class="btn small ghost" style="cursor:pointer;margin-top:4px">'+(x.photo?"Đổi ảnh":"Chụp / chọn ảnh")+'<input type="file" accept="image/*" data-kcimg="c'+i+'" hidden></label>':'')+'</td>';}).join("")+
+      (ed||r.resultPhoto?'':'<td style="'+KCS_TD+'"></td>')+'</tr>'+
+    row("APPEARANCE",function(x,i){return inp("c"+i+".app",x.app,"100%","Silver / OK");},'<td rowspan="4" style="'+KCS_TD+'">'+kcsThumb(r.resultPhoto,150)+(ed?'<label class="btn small ghost" style="cursor:pointer;margin-top:4px">'+(r.resultPhoto?"Đổi ảnh kết quả":"Ảnh kết quả")+'<input type="file" accept="image/*" data-kcimg="result" hidden></label>':'')+'</td>')+
+    row("HUMIDITY %",function(x,i){return inp("c"+i+".hum",x.hum,"100%","0,04");})+
+    row("WEIGHT (g)",function(x,i){return inp("c"+i+".weight",x.weight,"100%","");})+
+    row("JUDGMENT",function(x,i){return ed?'<select data-kc="c'+i+'.judge" style="width:100%"><option value="">—</option><option value="OK"'+(x.judge==="OK"?" selected":"")+'>OK</option><option value="NG"'+(x.judge==="NG"?" selected":"")+'>NG</option></select>':'<b style="color:'+(x.judge==="OK"?"#1b7f3b":x.judge==="NG"?"#b3261e":"inherit")+'">'+esc(x.judge)+'</b>';})+
+    '<tr><td colspan="6" style="'+KCS_TD+'font-weight:800;text-align:left">RESIN: '+(ed?'<input data-kc="resin" value="'+esc(r.resin)+'" autocomplete="off" placeholder="HIPS GW-0603" list="kcs-resins" style="width:38%"> &nbsp; Mã nhựa khách (nếu có): <input data-kc="cust" value="'+esc(r.cust)+'" autocapitalize="characters" autocomplete="off" placeholder="M73-782836" style="width:22%">':esc(r.resin)+(r.cust?' · '+esc(r.cust):''))+'</td></tr>'+
+    '</tbody></table></div>';
+  return h;
+}
+function kcsFormHtml(){
+  var r=kcsEdit,rl=[];try{rl=bomResinList();}catch(e){}
+  return '<form id="f-kcs" novalidate><h3>'+(r.isNew?"Báo cáo kiểm chứng sấy mới":"Sửa báo cáo kiểm chứng sấy")+'</h3>'+kcsTable(r,true)+
+    '<datalist id="kcs-parts">'+partList().map(function(k){return '<option value="'+esc(k)+'">';}).join("")+'</datalist><datalist id="kcs-resins">'+rl.map(function(x){return '<option value="'+esc(x.name||x.code)+'">';}).join("")+'</datalist>'+
+    '<div class="grid" style="margin-top:10px"><label class="f">Ngày kiểm chứng *<input data-kc="date" type="date" value="'+esc(r.date)+'"></label><label class="f">Ghi chú<input data-kc="note" value="'+esc(r.note||"")+'" maxlength="300" autocomplete="off"></label></div>'+
+    '<p class="hint">Mã hàng: nhiều mã cách nhau bằng dấu phẩy. Bắt buộc: mã hàng, tên nhựa, ít nhất một điều kiện đã thử, và kết quả SPEC (nhiệt độ, thời gian). Lưu xong, SPEC được đưa vào bảng "Kiểm chứng điều kiện sấy" để app so khi đổ nhựa.</p>'+
+    '<div class="row"><button class="btn"'+dis()+'>Lưu báo cáo</button><button type="button" class="btn ghost" data-act="kcs-x">Thôi</button></div></form>';
+}
+function kcsListHtml(){
+  var list=kcsLive();
+  var h='<section class="card" id="kcs-card"><div class="row" style="justify-content:space-between"><h2>Báo cáo kiểm chứng điều kiện sấy (Resin test report)</h2>'+(kcsCan()&&!kcsEdit?'<button type="button" class="btn small" data-act="kcs-new">Tạo báo cáo</button>':'')+'</div>';
+  if(kcsEdit)return h+kcsFormHtml()+'</section>';
+  h+='<p class="hint">IQC/QA nhập kết quả thử sấy theo mẫu Resin test report, kèm ảnh. Mỗi báo cáo gắn với mã hàng và loại nhựa; trang BOM của mã hàng có đường dẫn tới báo cáo.</p>';
+  if(!list.length)return h+'<p class="empty">Chưa có báo cáo kiểm chứng sấy nào.</p></section>'+kcsImpHtml();
+  h+='<div class="scroll"><table><thead><tr><th>Ngày</th><th>Mã hàng</th><th>Nhựa</th><th>SPEC sau kiểm chứng</th><th>Các điều kiện đã thử</th><th>Người kiểm chứng</th><th></th></tr></thead><tbody>'+list.map(function(r){
+    return '<tr><td>'+esc(String(r.date||"").split("-").reverse().join("/"))+'</td><td>'+(r.parts||[]).map(function(p){return boms.has(p)||bomOfPart(p)?'<a href="#bom-'+encodeURIComponent((bomOfPart(p)||{code:p}).code)+'"><b>'+esc(p)+'</b></a>':'<b>'+esc(p)+'</b>';}).join(", ")+'</td><td>'+esc(r.resin)+(r.cust?'<br><span class="hint">'+esc(r.cust)+'</span>':'')+'</td><td><b>'+esc(kcsSpecText(r))+'</b></td><td>'+
+      r.conds.filter(function(c){return c.temp||c.time;}).map(function(c){return '<span class="pill '+(c.judge==="OK"?"ok":c.judge==="NG"?"ng":"")+'">'+esc(c.temp+"°C/"+c.time+"H "+(c.judge||""))+'</span>';}).join(" ")+'</td><td>'+esc(r.editBy||r.by)+'</td><td style="white-space:nowrap"><a class="btn small ghost" href="#kcs-'+esc(r.id)+'">Xem</a></td></tr>';}).join("")+'</tbody></table></div></section>';
+  return h+kcsImpHtml();
+}
+function viewKcsDoc(){
+  var r=kcsReps.get(curKcs);
+  if(!r||r.void)return '<section class="card"><h2>Báo cáo kiểm chứng sấy</h2><p class="note">Không tìm thấy báo cáo này.</p><a class="btn small ghost" href="#chuan-nhua">Bảng tiêu chuẩn</a></section>';
+  if(kcsEdit&&kcsEdit.id===r.id)return '<section class="card">'+kcsFormHtml()+'</section>';
+  return '<section class="card"><div class="row" style="justify-content:space-between"><div><span class="hint">Báo cáo kiểm chứng điều kiện sấy · '+esc(String(r.date||"").split("-").reverse().join("/"))+'</span><h2>'+esc((r.parts||[]).join(", "))+' · '+esc(r.resin)+'</h2></div><div class="row"><a class="btn small ghost" href="#chuan-nhua">Bảng tiêu chuẩn</a>'+(kcsCan()?'<button type="button" class="btn small" data-act="kcs-edit" data-id="'+esc(r.id)+'">Sửa</button><button type="button" class="btn small ghost danger" data-act="kcs-void" data-id="'+esc(r.id)+'">Hủy báo cáo</button>':'')+'</div></div>'+
+    '<p>Kết quả: sấy <b>'+esc(kcsSpecText(r))+'</b>. Mã hàng: '+(r.parts||[]).map(function(p){var b=bomOfPart(p);return b?'<a href="#bom-'+encodeURIComponent(b.code)+'">'+esc(p)+'</a>':esc(p);}).join(", ")+'.</p>'+
+    kcsTable(r,false)+(r.note?'<p>Ghi chú: '+esc(r.note)+'</p>':'')+
+    '<p class="hint">Người kiểm chứng: '+esc(r.by)+(r.editBy&&r.editBy!==r.by?' · sửa lần cuối: '+esc(r.editBy):'')+' · '+esc(fmtDate(r.editAt||r.at))+'</p>'+
+    (r.doc?'<h3>Báo cáo gốc</h3>'+kcsThumb(r.doc,620):'')+'</section>';
+}
+function kcsSet(path,val){var r=kcsEdit;if(!r)return;var m=/^c(\d)\.(\w+)$/.exec(path);if(m){r.conds[+m[1]][m[2]]=val;return;}m=/^(spec|maker)\.(\w+)$/.exec(path);if(m){r[m[1]][m[2]]=val;return;}r[path]=val;}
+async function kcsAttach(slot,file){
+  if(!file||!kcsEdit)return;if(memMode){toast("Chưa kết nối máy chủ.");return;}
+  toast("Đang tải ảnh lên…");
+  try{var blob=await shrink(file,900),b64=await blobB64(blob),r=await api("bomPhoto",{code:"KCS",b64:b64});imgCache.set(r.file,"data:image/jpeg;base64,"+b64);
+    if(slot==="result")kcsEdit.resultPhoto=r.file;else kcsEdit.conds[+slot.slice(1)].photo=r.file;toast("Đã gắn ảnh. Nhớ bấm Lưu báo cáo.");}
+  catch(e){toast(errMsg(e,"Không tải được ảnh lên."));}
+  render();
+}
+function kcsBody(r){return {id:r.id,date:r.date,parts:Array.isArray(r.parts)?r.parts:String(r.parts||"").split(/[,;\n]+/).map(function(p){return tidyCode(p);}).filter(String),resin:String(r.resin||"").trim(),cust:String(r.cust||"").trim(),conds:r.conds,spec:r.spec,maker:r.maker,resultPhoto:r.resultPhoto||"",doc:r.doc||"",note:r.note||""};}
+async function kcsSave(){
+  var r=kcsEdit;if(!r)return;var b=kcsBody(r);
+  if(!b.parts.length){toast("Nhập ít nhất một mã hàng.");return;}
+  if(!b.resin){toast("Nhập tên nhựa.");return;}
+  if(!r.conds.some(function(c){return String(c.temp).trim()&&String(c.time).trim();})){toast("Nhập ít nhất một điều kiện sấy đã thử.");return;}
+  if(numOr(r.spec.temp)==null||numOr(r.spec.hours)==null){toast("Nhập kết quả SPEC: nhiệt độ và thời gian sấy.");return;}
+  if(memMode){toast("Chưa kết nối máy chủ.");return;}
+  pending++;writeSeq++;
+  try{var x=await api("drySave",{rep:b});kcsReps.set(x.rep.id,x.rep);kcsEdit=null;
+    toast("Đã lưu báo cáo kiểm chứng sấy."+(x.kcs==="new"?" Đã thêm nhựa này vào bảng kiểm chứng sấy.":x.kcs==="upd"?" Đã cập nhật bảng kiểm chứng sấy.":x.kcs==="keep"?" Bảng kiểm chứng sấy đã có dòng QA tự nhập cho nhựa này nên giữ nguyên.":""));}
+  catch(e){toast(errMsg(e,"Không lưu được báo cáo."));}
+  finally{pending--;}
+  render();
+}
+/* nhập các báo cáo đã có (file .json soạn từ PowerPoint) */
+function kcsImpNew(){return (kcsImp.list||[]).filter(function(x){return !kcsReps.has(x.id);});}
+function kcsImpHtml(){
+  if(!kcsCan())return "";
+  var h='<section class="card"><div class="row" style="justify-content:space-between"><h2>Nhập báo cáo kiểm chứng sấy từ file</h2><label class="btn small ghost">Chọn file .json<input type="file" accept=".json,application/json" id="kcs-imp-file" hidden></label></div>';
+  if(kcsImp.msg)h+='<p class="note">'+esc(kcsImp.msg)+'</p>';
+  if(kcsImp.list){var nw=kcsImpNew();
+    h+='<p>File có <b>'+kcsImp.list.length+'</b> báo cáo, <b>'+nw.length+'</b> báo cáo chưa có trên app.</p><div class="scroll"><table><thead><tr><th>Mã hàng</th><th>Nhựa</th><th>SPEC</th><th class="n">Ảnh</th><th></th></tr></thead><tbody>'+kcsImp.list.map(function(x){return '<tr><td><b>'+esc(x.parts.join(", "))+'</b></td><td>'+esc(x.resin)+'</td><td>'+esc(kcsSpecText(x))+'</td><td class="n">'+Object.keys(x.imgs||{}).length+'</td><td>'+(kcsReps.has(x.id)?'<span class="pill">Đã có</span>':'<span class="pill ok">Mới</span>')+'</td></tr>';}).join("")+'</tbody></table></div>'+
+      '<div class="row"><button type="button" class="btn" data-act="kcs-imp-run"'+(kcsImp.busy||!nw.length?' disabled':'')+'>'+(kcsImp.busy?'Đang nhập '+kcsImp.done+'/'+nw.length+'…':'Nhập '+nw.length+' báo cáo')+'</button><button type="button" class="btn ghost" data-act="kcs-imp-x"'+(kcsImp.busy?' disabled':'')+'>Thôi</button></div>';}
+  else h+='<p class="hint">Dùng để đưa các báo cáo đã kiểm chứng trước đây (file PowerPoint) lên app, kèm ảnh. Báo cáo đã nhập rồi thì bỏ qua.</p>';
+  return h+'</section>';
+}
+function kcsImpRead(file){
+  var rd=new FileReader();
+  rd.onload=function(){try{var d=JSON.parse(String(rd.result||""));if(!d||d.kind!=="dry-import"||!Array.isArray(d.reps))throw 0;
+      kcsImp.list=d.reps.filter(function(x){return x&&/^[0-9a-z]{6}$/.test(String(x.id||""))&&Array.isArray(x.parts)&&x.parts.length&&x.resin&&Array.isArray(x.conds)&&x.spec;}).slice(0,100);kcsImp.msg="";kcsImp.errs=[];}
+    catch(e){kcsImp.list=null;kcsImp.msg="File này không phải file báo cáo kiểm chứng sấy để nhập.";}
+    render();};
+  rd.readAsText(file);
+}
+async function kcsImpRun(){
+  var nw=kcsImpNew();if(!nw.length||kcsImp.busy)return;
+  if(memMode){toast("Chưa kết nối máy chủ.");return;}
+  kcsImp.busy=true;kcsImp.done=0;kcsImp.errs=[];pending++;writeSeq++;render();
+  for(var i=0;i<nw.length;i++){
+    var x=nw[i];
+    try{
+      var up={},ks=Object.keys(x.imgs||{});
+      for(var j=0;j<ks.length;j++){var u=await api("bomPhoto",{code:"KCS-"+x.parts[0],b64:x.imgs[ks[j]]});up[ks[j]]=u.file;imgCache.set(u.file,"data:image/jpeg;base64,"+x.imgs[ks[j]]);}
+      var b={id:x.id,date:x.date,parts:x.parts,resin:x.resin,cust:x.cust||"",conds:x.conds.map(function(c,k){return Object.assign({},c,{photo:up["c"+k]||""});}),spec:x.spec,maker:x.maker||{},resultPhoto:up.result||"",doc:up.doc||"",note:x.note||""};
+      var r=await api("drySave",{rep:b});kcsReps.set(r.rep.id,r.rep);
+    }catch(e){kcsImp.errs.push(x.parts.join("/")+": "+errMsg(e,"không lưu được"));}
+    kcsImp.done=i+1;render();
+  }
+  pending--;kcsImp.busy=false;
+  kcsImp.msg="Đã nhập "+(nw.length-kcsImp.errs.length)+" báo cáo kiểm chứng sấy."+(kcsImp.errs.length?" Lỗi: "+kcsImp.errs.join("; "):"");
+  if(!kcsImp.errs.length)kcsImp.list=null;
+  render();
+}
+var viewRules63=viewRules;
+viewRules=function(){return viewRules63()+kcsListHtml();};
+var viewBom63=viewBom;
+viewBom=function(){
+  var h=viewBom63(),code="";try{code=(bomEdit&&bomEdit.code)||bomKey||"";}catch(e){}
+  if(!code||code==="new")return h;
+  var rs=kcsForPart(code);if(!rs.length)return h;
+  return '<section class="card"><b>Kiểm chứng điều kiện sấy</b> '+rs.map(function(r){return '<a class="pill ok" href="#kcs-'+esc(r.id)+'">'+esc(r.resin+" · "+kcsSpecText(r))+'</a>';}).join(" ")+' <span class="hint">bấm để xem báo cáo</span></section>'+h;
+};
+var render63=render;
+render=function(){render63();if(view==="chuan-nhua"||view==="kcsdoc")kcsThumbs();};
+document.addEventListener("submit",function(e){if(e.target.id==="f-kcs"){e.preventDefault();guard(kcsSave);}});
+document.addEventListener("click",function(e){
+  var t=e.target.closest&&e.target.closest("[data-act]");if(!t)return;var a=t.dataset.act,id=t.dataset.id;
+  if(a==="kcs-new"){kcsEdit=kcsNew();render();var el=$("#kcs-card");if(el&&el.scrollIntoView)el.scrollIntoView();}
+  else if(a==="kcs-x"){kcsEdit=null;render();}
+  else if(a==="kcs-edit"){var r=kcsReps.get(id);if(r){kcsEdit=JSON.parse(JSON.stringify(r));kcsEdit.parts=(r.parts||[]).join(", ");render();}}
+  else if(a==="kcs-void")guard(async function(){pending++;writeSeq++;try{var x=await api("drySave",{rep:{id:id},void:true});kcsReps.set(x.rep.id,x.rep);toast("Đã hủy báo cáo.");location.hash="#chuan-nhua";}catch(e2){toast(errMsg(e2,"Không hủy được."));}finally{pending--;}render();});
+  else if(a==="kcs-imp-run")guard(kcsImpRun);
+  else if(a==="kcs-imp-x"){kcsImp.list=null;kcsImp.msg="";render();}
+});
+function kcsIn(e){var t=e.target;if(!t||!t.dataset)return;
+  if(t.dataset.kc&&kcsEdit){kcsSet(t.dataset.kc,t.value);return;}
+  if(e.type==="change"&&t.dataset.kcimg&&t.files&&t.files[0]){var f=t.files[0],s=t.dataset.kcimg;t.value="";guard(function(){return kcsAttach(s,f);});return;}
+  if(e.type==="change"&&t.id==="kcs-imp-file"&&t.files&&t.files[0]){kcsImpRead(t.files[0]);t.value="";}
+}
+document.addEventListener("input",kcsIn);document.addEventListener("change",kcsIn);
+
 function render(){
   if(needLogin){renderBanner();$("#view").innerHTML=view==="home"?viewHome(true):viewLogin();return;}
   if(isWorker()&&view!=="may"){view="may";curMachine="";}
@@ -8270,7 +8461,7 @@ function render(){
   $$("nav a").forEach(function(a){if(a.dataset.nav===view||(view==="tem"&&a.dataset.nav==="quet")||((view==="px"||view==="lsx")&&a.dataset.nav==="xuat-may")||((view==="may"||view==="qr-may"||view==="nhat-ky")&&a.dataset.nav==="san-luong")||(view==="bomdoc"&&a.dataset.nav==="bom")||(view==="khuondoc"&&a.dataset.nav==="khuon")||(view==="bpdoc"&&a.dataset.nav==="bao-phe")||(view==="jobdoc"&&a.dataset.nav==="job")||(view==="btp"&&a.dataset.nav==="xuat-may")||(view==="mttdoc"&&a.dataset.nav==="tinh-trang-may")||((view==="danh-muc"||view==="nhua"||view==="nhuadoc")&&a.dataset.nav==="kho")||(view==="vat-tu"&&a.dataset.nav==="vat-tu")||((view==="tieu-chuan"||view==="tcdoc"||view==="pqc"||view==="pqcdoc")&&a.dataset.nav==="bom")||((view==="xu-ly"||view==="xldoc"||view==="tram")&&a.dataset.nav==="san-luong")||(view==="xuat-tp"&&a.dataset.nav==="xuat-may")||(view==="khuon-sua"&&a.dataset.nav==="khuon")||(view==="kiem-ke"&&a.dataset.nav==="xuat-may")||(view==="kho-khuon"&&a.dataset.nav==="khuon"))a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");});
   renderBanner();
   var v=$("#view");
-  v.innerHTML=verWarn()+sheetWarn()+(view==="home"?viewHome():view==="do-nhua"?viewHopper():view==="dk-ep"?viewCond():view==="4m"?view4m():view==="chuan-nhua"?viewRules():view==="xuat-hang"?viewXh():view==="xhdoc"?viewXhDoc():view==="tai-may"?viewLine():view==="vt-ht"?viewHt():view==="tao-tem"?viewCreate():view==="quet"?viewScan():view==="vat-tu"?viewVattu():view==="kho"?tfBox("Tìm trong tồn kho")+viewStock():view==="lich-su"?tfBox("Tìm trong lịch sử")+viewHistory():view==="iqc"?tfBox("Tìm trong danh sách IQC")+viewIqc():view==="xuat-may"?viewIssue():view==="px"?viewSlip():view==="lsx"?viewLot():view==="may"?mtStrip()+viewMachine():view==="tinh-trang-may"?viewMachineStates():view==="danh-muc"?viewItems():view==="tieu-chuan"?viewStds():view==="nhua"?viewResins():view==="nhuadoc"?viewResin():view==="dashboard"?viewDash():view==="kiem-ke"?viewKk():view==="tim"?viewFind():view==="tcdoc"?viewStd():view==="pqc"?viewPqcs():view==="pqcdoc"?viewPqc():view==="xu-ly"?viewDisp():view==="xldoc"?viewDispOne():view==="tram"?viewTram()+tramExtra():view==="xuat-tp"?viewDelivers():view==="khuon-sua"?viewMreqs():view==="kho-khuon"?viewMoldMap():view==="mttdoc"?viewMachineState():view==="tem-ht"?viewTht():view==="thtdoc"?viewThtDoc():view==="theo-doi-sx"?viewTdsx():view==="san-luong"?viewReport():view==="qr-may"?viewMachineQr():view==="nhat-ky"?viewJournal():view==="bom"?viewBomList():view==="bomdoc"?viewBom():view==="btp"?viewBtp():view==="khuon"?viewMolds():view==="khuondoc"?viewMold():view==="bao-phe"?viewScrapList():view==="bpdoc"?viewScrap():view==="job"?tfBox("Tìm Job, WO, PO, mã hàng")+viewJobs():view==="jobdoc"?viewJob():viewBag());
+  v.innerHTML=verWarn()+sheetWarn()+(view==="home"?viewHome():view==="do-nhua"?viewHopper():view==="dk-ep"?viewCond():view==="4m"?view4m():view==="chuan-nhua"?viewRules():view==="xuat-hang"?viewXh():view==="xhdoc"?viewXhDoc():view==="tai-may"?viewLine():view==="vt-ht"?viewHt():view==="tao-tem"?viewCreate():view==="quet"?viewScan():view==="vat-tu"?viewVattu():view==="kho"?tfBox("Tìm trong tồn kho")+viewStock():view==="lich-su"?tfBox("Tìm trong lịch sử")+viewHistory():view==="iqc"?tfBox("Tìm trong danh sách IQC")+viewIqc():view==="xuat-may"?viewIssue():view==="px"?viewSlip():view==="lsx"?viewLot():view==="may"?mtStrip()+viewMachine():view==="tinh-trang-may"?viewMachineStates():view==="danh-muc"?viewItems():view==="tieu-chuan"?viewStds():view==="nhua"?viewResins():view==="nhuadoc"?viewResin():view==="dashboard"?viewDash():view==="kiem-ke"?viewKk():view==="tim"?viewFind():view==="tcdoc"?viewStd():view==="pqc"?viewPqcs():view==="pqcdoc"?viewPqc():view==="xu-ly"?viewDisp():view==="xldoc"?viewDispOne():view==="tram"?viewTram()+tramExtra():view==="xuat-tp"?viewDelivers():view==="khuon-sua"?viewMreqs():view==="kho-khuon"?viewMoldMap():view==="mttdoc"?viewMachineState():view==="kcsdoc"?viewKcsDoc():view==="tem-ht"?viewTht():view==="thtdoc"?viewThtDoc():view==="theo-doi-sx"?viewTdsx():view==="san-luong"?viewReport():view==="qr-may"?viewMachineQr():view==="nhat-ky"?viewJournal():view==="bom"?viewBomList():view==="bomdoc"?viewBom():view==="btp"?viewBtp():view==="khuon"?viewMolds():view==="khuondoc"?viewMold():view==="bao-phe"?viewScrapList():view==="bpdoc"?viewScrap():view==="job"?tfBox("Tìm Job, WO, PO, mã hàng")+viewJobs():view==="jobdoc"?viewJob():viewBag());
   if(view==="bomdoc"||view==="khuondoc"||view==="bpdoc"||view==="pqcdoc")renderBomThumbs();
   if(view==="btp"&&btps.get(curBtp)){var bi=$("#btp-img"),bim=document.createElement("img");bim.className="labelimg";bim.alt="Tem BTP";bim.src=btpCanvas(btps.get(curBtp)).toDataURL("image/png");bi.appendChild(bim);}
   if(view==="qr-may")renderMachineQr();
@@ -8301,6 +8492,7 @@ function route(){
   else if(/^xl-([0-9a-z]{6})$/i.test(h)){var xk=h.slice(3).toLowerCase();if(xk!==curOut){outDisp=null;outFix=null;dispArm="";}view="xldoc";curOut=xk;}
   else if(/^mtt-\d{1,3}$/.test(h)){var mk=h.slice(4);if(mk!==curMt||view!=="mttdoc"){mtForm=null;manForm=null;manArm="";}view="mttdoc";curMt=mk;}
   else if(/^tht-([0-9a-z]{6})$/i.test(h)){view="thtdoc";curTht=h.slice(4).toLowerCase();}
+  else if(/^kcs-([0-9a-z]{6})$/i.test(h)){view="kcsdoc";curKcs=h.slice(4).toLowerCase();}
   else if(h==="tem-ht"||h==="san-luong"||h==="theo-doi-sx"||h==="qr-may"||h==="nhat-ky"||h==="bom"||h==="khuon"||h==="home"||h==="bao-phe"||h==="job")view=h;
   else if(/^job-([0-9a-z]{6}|new)$/i.test(h)){var jk=h.slice(4).toLowerCase();if(jk!==curJob||view!=="jobdoc"){jobEdit=null;jobArm="";}view="jobdoc";curJob=jk;}
   else if(/^bp-([0-9a-z]{6}|new)$/i.test(h)){var bpk=h.slice(3).toLowerCase();if(bpk!==curScrap||view!=="bpdoc")scrapEdit=null;view="bpdoc";curScrap=bpk;}
