@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-+XuzzrxZwGJV1TeMsHII8kQMq5YLNXnXaOTQFQlfNg4=' 'sha256-a0T6JBBdtIeCmKi5Gv9v7YywWYEP/fQKAG9DTfeCuMM=' 'sha256-5cBizdEk1aUGwGkwBXu8CvSlv2oGL8ineQHcX5A1dcQ='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-+XuzzrxZwGJV1TeMsHII8kQMq5YLNXnXaOTQFQlfNg4=' 'sha256-a0T6JBBdtIeCmKi5Gv9v7YywWYEP/fQKAG9DTfeCuMM=' 'sha256-RcK1Acw+ZMIoDsVs+egCkk1KJpxYl2CGBLRqLyrFJ3U='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ANMY N2P Warehouse Management System</title>
@@ -3654,7 +3654,7 @@ try{var sh0=parseFloat(localStorage.getItem("n2p-shift")||window.SHIFT_HOURS||8)
 function lotKey(v){return String(v||"").trim().toUpperCase().replace(/\s+/g,"");}
 function lotHash(p){return "lsx-"+encodeURIComponent(lotKey(p));}
 function lotSlips(k){var jl={};jobs.forEach(function(j){if(j.status!=="CANCEL"&&lotKey(j.prodLot)===k)jl[j.id]=1;});return Array.from(slips.values()).filter(function(s){return lotKey(s.prodLot)===k||(s.job&&jl[s.job]);}).sort(function(a,b){return a.createdAt<b.createdAt?-1:1;});}
-var CLIENT_VER="2026-12-12.64",srvVer=null,moldWarn="";
+var CLIENT_VER="2026-12-12.65",srvVer=null,moldWarn="";
 function sheetWarn(){return moldWarn?'<section class="card" style="border-color:var(--crit)"><h2>Sheet Khuôn đang lệch cột</h2><p>'+esc(moldWarn)+'</p><p class="hint">Danh sách khuôn tạm thời trống cho tới khi sửa xong. Dữ liệu trong sheet không bị xóa.</p></section>':"";}
 function verWarn(){
   if(memMode||srvVer===null||["QL","KT","QLSX","KH"].indexOf(myRole)<0)return "";
@@ -5633,7 +5633,7 @@ function condPill(std,k,v){var d=condDiff(std,k,v);return d==null?"":d?'<span cl
 function condRows(list){
   if(!list.length)return '<p class="empty">Chưa có lần ghi điều kiện ép nào.</p>';
   return '<div class="scroll"><table><thead><tr><th>Lúc ghi</th><th>Máy</th><th>Lot SX</th><th>Mã hàng</th>'+CF.map(function(f){return '<th class="n">'+esc(f[1].replace("Thời gian ","").replace("Nhiệt độ ","Nhiệt "))+'</th>';}).join("")+'<th>Kết quả</th><th>Người ghi</th><th>Ảnh</th></tr></thead><tbody>'+
-    list.sort(function(a,b){return a.at<b.at?1:-1;}).map(function(x){return '<tr><td>'+fmtDate(x.at)+'</td><td>'+esc(x.machine)+'</td><td><a href="#'+esc(lotHash(x.prodLot))+'">'+esc(x.prodLot)+'</a></td><td>'+esc(x.part)+'</td>'+CF.map(function(f){var v=x.vals?x.vals[f[0]]:null;return '<td class="n">'+(v==null?"":fmtN(v))+'</td>';}).join("")+'<td>'+pill25(x.result,COND_V)+(x.diffs&&x.diffs.length?'<br><span class="hint">'+esc(x.diffs.join("; "))+'</span>':'')+'</td><td>'+esc(x.by)+'</td><td>'+(x.photo?'<a href="https://drive.google.com/file/d/'+esc(x.photo)+'/view" target="_blank" rel="noopener">Xem</a>':'')+'</td></tr>';}).join("")+'</tbody></table></div>';
+    list.sort(function(a,b){return a.at<b.at?1:-1;}).map(function(x){return '<tr><td>'+fmtDate(x.at)+'</td><td>'+esc(x.machine)+'</td><td><a href="#'+esc(lotHash(x.prodLot))+'">'+esc(x.prodLot)+'</a></td><td>'+esc(x.part)+'</td>'+CF.map(function(f){var v=x.vals?x.vals[f[0]]:null;return '<td class="n">'+(v==null?"":fmtN(v))+'</td>';}).join("")+'<td>'+pill25(x.result,COND_V)+(x.diffs&&x.diffs.length?'<br><span class="hint">'+esc(x.diffs.join("; "))+'</span>':'')+'</td><td>'+esc(x.by)+'</td><td>'+((x.photos&&x.photos.length?x.photos:x.photo?[x.photo]:[]).map(function(id,i,a){return '<a href="https://drive.google.com/file/d/'+esc(id)+'/view" target="_blank" rel="noopener">'+(a.length>1?"Ảnh "+(i+1):"Xem")+'</a>';}).join(" "))+'</td></tr>';}).join("")+'</tbody></table></div>';
 }
 function viewCond(){
   if(!cond||(curCondLot&&lotKey(cond.lot)!==curCondLot&&!cond.touched))cond=newCond(curCondLot);
@@ -5647,7 +5647,7 @@ function viewCond(){
     '<label class="f">Mã hàng<input data-cd="part" value="'+esc(c.part)+'" autocapitalize="characters" autocomplete="off"></label>'+
     (canScan()?'<div class="full row"><button type="button" class="btn small" data-act="cd-scanlot">Quét QR lot sản xuất</button></div>':'')+
     (k&&due!=null?'<p class="'+(due>150?"note":"hint")+' full">Lần ghi gần nhất của lot này cách đây '+(due>=60?Math.floor(due/60)+" giờ "+(due%60)+" phút":due+" phút")+'.'+(due>150?" Đã quá 2 tiếng rưỡi.":"")+'</p>':'')+
-    '<div class="full drop"><p class="hint"><b>Chụp màn hình máy ép</b> (trang có thời gian chu kỳ). '+(hasOcr?'App tự đọc số, bạn kiểm lại trước khi lưu.':'Chưa bật đọc ảnh bằng AI, nhập tay các ô bên dưới.')+'</p><label class="btn small'+(hasOcr?'':' ghost')+'" for="cd-file">Chụp hoặc chọn ảnh</label><input type="file" id="cd-file" accept="image/*" hidden><p class="hint" id="cd-status" aria-live="polite">'+esc(condBusy||(c.photo?"Đã lưu ảnh màn hình.":""))+'</p></div>'+
+    '<div class="full drop"><p class="hint"><b>Chụp màn hình máy ép</b> (trang có thời gian chu kỳ). '+(hasOcr?'App tự đọc số, bạn kiểm lại trước khi lưu.':'Chưa bật đọc ảnh bằng AI, nhập tay các ô bên dưới.')+'</p><label class="btn small'+(hasOcr?'':' ghost')+'" for="cd-file">'+((c.photos||[]).length?"Thêm ảnh":"Chụp hoặc chọn ảnh (tối đa 10)")+'</label><input type="file" id="cd-file" accept="image/*" multiple hidden>'+((c.photos||[]).length?' <button type="button" class="btn small ghost danger" data-act="cd-photo-x">Bỏ hết ảnh</button>':'')+'<p class="hint" id="cd-status" aria-live="polite">'+esc(condBusy||((c.photos||[]).length?"Đã lưu "+c.photos.length+" ảnh màn hình (tối đa 10).":""))+'</p><div class="row" style="flex-wrap:wrap">'+(c.photos||[]).map(function(id){return '<span class="kcsthumb" data-img="'+esc(id)+'" data-h="90"></span>';}).join("")+'</div><p class="hint">Màn hình máy có nhiều trang thì chọn nhiều ảnh một lần, hoặc bấm Thêm ảnh để chụp tiếp từng trang.</p></div>'+
     (c.part&&!std?'<p class="note full">Mã '+esc(c.part)+' chưa có điều kiện ép chuẩn trong tab DK_EpChuan. Vẫn lưu được, kết quả ghi là chưa có chuẩn.</p>':std?'<p class="hint full">Điều kiện chuẩn: sai số ± '+esc(std.tol||"10")+'%'+(std.m4?' · 4M số '+esc(std.m4):'')+(std.date?' · duyệt '+esc(std.date):'')+'.</p>':'')+
     '<div class="full scroll"><table><thead><tr><th>Thông số</th><th>Đang chạy</th><th>Chuẩn</th><th></th></tr></thead><tbody>'+CF.map(function(f){var v=numOr(c.vals[f[0]]),d=condDiff(std,f[0],v);return '<tr><td>'+esc(f[1])+' ('+f[2]+')</td><td><input data-cv="'+f[0]+'" inputmode="decimal" style="width:96px" value="'+esc(c.vals[f[0]]==null?"":c.vals[f[0]])+'"></td><td>'+esc(std&&std[f[0]]?std[f[0]]:"—")+'</td><td id="cvd-'+f[0]+'">'+condPill(std,f[0],v)+'</td></tr>';}).join("")+'</tbody></table></div>'+
     (c.tcylAll?'<p class="hint full">Nhiệt các vùng xi lanh đọc được: '+esc(c.tcylAll)+'</p>':'')+
@@ -5676,7 +5676,7 @@ async function saveCond(){
   if(memMode){toast("Chưa kết nối máy chủ.");return;}
   pending++;writeSeq++;
   try{var vals={};CF.forEach(function(f){vals[f[0]]=numOr(c.vals[f[0]]);});
-    var r=await api("condSave",{c:{id:c.id,prodLot:k,machine:c.machine,part:tidyCode(c.part),partAlt:partBoth(c.part),vals:vals,tcylAll:c.tcylAll,note:c.note,photo:c.photo,src:c.src}});
+    var r=await api("condSave",{c:{id:c.id,prodLot:k,machine:c.machine,part:tidyCode(c.part),partAlt:partBoth(c.part),vals:vals,tcylAll:c.tcylAll,note:c.note,photo:c.photo,photos:(c.photos||[]).slice(0,10),src:c.src}});
     conds.set(r.cond.id,r.cond);toast(r.cond.result==="OK"?"Đã lưu. Đúng điều kiện chuẩn.":r.cond.result==="LECH"?"Đã lưu. LỆCH CHUẨN: "+r.cond.diffs.join("; "):"Đã lưu. Mã này chưa có điều kiện chuẩn.");
     var mc=c.machine,pt=c.part;cond=newCond(k);cond.machine=mc;cond.part=pt;cond.touched=true;}
   catch(e){toast(errMsg(e,"Không lưu được. Kiểm tra mạng rồi thử lại."));}
@@ -5734,7 +5734,7 @@ function bind25(e,final){
   else if(final&&t.name==="xptype"){render();}
   else if(final&&t.name==="xpng"){xpNg=t.value==="HUY"?"HUY":"XAY";render();}
   else if(final&&t.name==="grinder"){xpGr=/^[1-9]$/.test(t.value)?t.value:"1";try{localStorage.setItem("n2p-xp-gr",xpGr);}catch(er){}updHints();}
-  else if(final&&t.id==="cd-file"){var fl=t.files&&t.files[0];t.value="";guard(function(){return condFile(fl);});}
+  else if(final&&t.id==="cd-file"){var fl=Array.prototype.slice.call(t.files||[]);t.value="";guard(function(){return condFiles(fl);});}
 }
 document.addEventListener("input",function(e){bind25(e,false);});
 document.addEventListener("change",function(e){bind25(e,true);});
@@ -8434,7 +8434,7 @@ viewBom=function(){
   return '<section class="card"><b>Kiểm chứng điều kiện sấy</b> '+rs.map(function(r){return '<a class="pill ok" href="#kcs-'+esc(r.id)+'">'+esc(r.resin+" · "+kcsSpecText(r))+'</a>';}).join(" ")+' <span class="hint">bấm để xem báo cáo</span></section>'+h;
 };
 var render63=render;
-render=function(){render63();if(view==="chuan-nhua"||view==="kcsdoc")kcsThumbs();};
+render=function(){render63();if(view==="chuan-nhua"||view==="kcsdoc"||view==="dk-ep")kcsThumbs();};
 document.addEventListener("submit",function(e){if(e.target.id==="f-kcs"){e.preventDefault();guard(kcsSave);}});
 document.addEventListener("click",function(e){
   var t=e.target.closest&&e.target.closest("[data-act]");if(!t)return;var a=t.dataset.act,id=t.dataset.id;
@@ -8452,6 +8452,39 @@ function kcsIn(e){var t=e.target;if(!t||!t.dataset)return;
 }
 document.addEventListener("input",kcsIn);document.addEventListener("change",kcsIn);
 
+/* ---------- bản .65: điều kiện ép – nhiều ảnh màn hình (tối đa 10) cho một lần ghi ---------- */
+async function condFiles(files){
+  if(!cond||!files||!files.length)return;
+  if(!cond.photos)cond.photos=cond.photo?[cond.photo]:[];
+  var room=10-cond.photos.length;
+  if(room<=0){toast("Đã đủ 10 ảnh. Bấm Bỏ hết ảnh nếu muốn chọn lại.");return;}
+  files=files.filter(function(f){return /^image\//.test(f.type||"");});
+  if(files.length>room){toast("Chỉ lấy "+room+" ảnh đầu (tối đa 10 ảnh một lần ghi).");files=files.slice(0,room);}
+  if(!files.length)return;
+  var st=function(t){condBusy=t;var s=$("#cd-status");if(s)s.textContent=t;},read=0,bad=0,saved=0;
+  for(var i=0;i<files.length;i++){
+    var file=files[i],tag=files.length>1?" "+(i+1)+"/"+files.length:"";
+    if(hasOcr&&!memMode){
+      st("Đang đọc ảnh"+tag+"…");
+      try{var o=await askOcrFile("haitian",file,2000),got=0;
+        CF.forEach(function(f){var v=o[f[0]];
+          if(f[0]==="tcyl"&&Array.isArray(v)){var zs=v.filter(function(x){return typeof x==="number";});if(zs.length&&!cond.tcylAll)cond.tcylAll=zs.join(" / ");v=v.length?v[0]:null;}
+          if(typeof v==="number"&&isFinite(v)){got++;if(cond.vals[f[0]]==null||cond.vals[f[0]]==="")cond.vals[f[0]]=String(v);}});
+        if(got){read++;cond.src="ocr";}
+      }catch(e){bad++;}
+    }
+    if(!memMode){
+      st("Đang lưu ảnh"+tag+"…");
+      try{var blob=await shrink(file,1400),b64=await blobB64(blob),r=await api("condPhoto",{b64:b64,machine:cond.machine,prodLot:cond.lot});
+        if(r.file){cond.photos.push(r.file);imgCache.set(r.file,"data:image/jpeg;base64,"+b64);saved++;}}
+      catch(e){bad++;}
+    }
+  }
+  cond.photo=cond.photos[0]||"";condBusy="";cond.touched=true;
+  toast(!saved?"Không lưu được ảnh. Kiểm tra mạng rồi thử lại.":"Đã lưu "+saved+" ảnh"+(hasOcr?(read?", đọc được số từ "+read+" ảnh. Kiểm lại từng số rồi bấm lưu.":". Chưa đọc được số nào, nhập tay các thông số."):". Nhập tay các thông số.")+(bad&&saved?" Có "+bad+" ảnh lỗi.":""));
+  render();
+}
+document.addEventListener("click",function(e){var t=e.target.closest&&e.target.closest('[data-act="cd-photo-x"]');if(!t||!cond)return;cond.photos=[];cond.photo="";render();});
 function render(){
   if(needLogin){renderBanner();$("#view").innerHTML=view==="home"?viewHome(true):viewLogin();return;}
   if(isWorker()&&view!=="may"){view="may";curMachine="";}
