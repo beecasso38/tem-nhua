@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-+XuzzrxZwGJV1TeMsHII8kQMq5YLNXnXaOTQFQlfNg4=' 'sha256-a0T6JBBdtIeCmKi5Gv9v7YywWYEP/fQKAG9DTfeCuMM=' 'sha256-lBd7g6XPfNY7dsMn5YxsrDdXl65oWCPnxcrGUMBCspU='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-+XuzzrxZwGJV1TeMsHII8kQMq5YLNXnXaOTQFQlfNg4=' 'sha256-a0T6JBBdtIeCmKi5Gv9v7YywWYEP/fQKAG9DTfeCuMM=' 'sha256-dUGkdKYRQSiDqgVH7QD9K7OXnHfaFdXdoCVrpP8lyiY='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ANMY N2P Warehouse Management System</title>
@@ -3654,7 +3654,7 @@ try{var sh0=parseFloat(localStorage.getItem("n2p-shift")||window.SHIFT_HOURS||8)
 function lotKey(v){return String(v||"").trim().toUpperCase().replace(/\s+/g,"");}
 function lotHash(p){return "lsx-"+encodeURIComponent(lotKey(p));}
 function lotSlips(k){var jl={};jobs.forEach(function(j){if(j.status!=="CANCEL"&&lotKey(j.prodLot)===k)jl[j.id]=1;});return Array.from(slips.values()).filter(function(s){return lotKey(s.prodLot)===k||(s.job&&jl[s.job]);}).sort(function(a,b){return a.createdAt<b.createdAt?-1:1;});}
-var CLIENT_VER="2026-12-13.70",srvVer=null,moldWarn="";
+var CLIENT_VER="2026-12-14.71",srvVer=null,moldWarn="";
 function sheetWarn(){return moldWarn?'<section class="card" style="border-color:var(--crit)"><h2>Sheet Khuôn đang lệch cột</h2><p>'+esc(moldWarn)+'</p><p class="hint">Danh sách khuôn tạm thời trống cho tới khi sửa xong. Dữ liệu trong sheet không bị xóa.</p></section>':"";}
 function verWarn(){
   if(memMode||srvVer===null||["QL","KT","QLSX","KH"].indexOf(myRole)<0)return "";
@@ -5702,7 +5702,7 @@ function viewRules(){
 }
 function home25(){
   var lech=0,t=today();hops.forEach(function(x){if(x.date===t&&x.verdict==="LECH")lech++;});conds.forEach(function(x){if(x.date===t&&x.result==="LECH")lech++;});
-  return '<section class="group"><h2>Kiểm soát nhựa và điều kiện ép</h2><div class="tiles">'+tile("do-nhua","kho","Đổ nhựa và sấy","Kg lên phễu, nhiệt độ, giờ sấy")+tile("dk-ep","tinh-trang-may","Điều kiện ép","Chụp màn hình máy, so với chuẩn",lech?lech+" lệch hôm nay":"")+tile("4m","iqc","Thay đổi 4M","IQA ghi theo mẫu SX-QT-08/M01")+tile("chuan-nhua","bom","Bảng tiêu chuẩn","Nhựa xay, kiểm chứng sấy, điều kiện ép")+(xhSee()?tile("xuat-hang","kho","Xuất hàng","Tem xuất hàng, phiếu xuất kho",liveShips().filter(function(s){return !s.pxk;}).length||""):"")+(htSee()?tile("vt-ht","vat-tu","Vật tư hoàn thành","Kho xuất, hoàn thành gán cho lot",htOpen()||""):"")+(lsCan()?tile("tai-may","kho","Vật tư tại máy","Dư, âm theo sản lượng đã nhập",lsAlerts()||""):"")+'</div></section>';
+  return '<section class="group"><h2>Kiểm soát nhựa và điều kiện ép</h2><div class="tiles">'+tile("do-nhua","kho","Đổ nhựa và sấy","Kg lên phễu, nhiệt độ, giờ sấy")+tile("dk-ep","tinh-trang-may","Điều kiện ép","Bảng tham số ép, lưu theo ngày",lech?lech+" lệch hôm nay":"")+tile("4m","iqc","Thay đổi 4M","IQA ghi theo mẫu SX-QT-08/M01")+tile("chuan-nhua","bom","Bảng tiêu chuẩn","Nhựa xay, kiểm chứng sấy, điều kiện ép")+(xhSee()?tile("xuat-hang","kho","Xuất hàng","Tem xuất hàng, phiếu xuất kho",liveShips().filter(function(s){return !s.pxk;}).length||""):"")+(htSee()?tile("vt-ht","vat-tu","Vật tư hoàn thành","Kho xuất, hoàn thành gán cho lot",htOpen()||""):"")+(lsCan()?tile("tai-may","kho","Vật tư tại máy","Dư, âm theo sản lượng đã nhập",lsAlerts()||""):"")+'</div></section>';
 }
 function load25(r){
   tcx=Array.isArray(r.tcx)?r.tcx:[];kcs=Array.isArray(r.kcs)?r.kcs:[];dkc=Array.isArray(r.dkc)?r.dkc:[];strictRule=!!r.strictRule;
@@ -9100,6 +9100,144 @@ function vtsXlsx(){
   if(c.noBom.length){R.push([{v:"",s:5}]);R.push(["MÃ CHƯA CÓ BOM","Sản lượng (pcs)"].map(H));c.noBom.forEach(function(x){R.push([{v:x.part,s:5},{v:x.pcs,s:8}]);});}
   saveFile("vat-tu-theo-san-luong-"+c.from+"_"+c.to+".xlsx",xlsxBlob(R,{cols:[18,28,8,40,13,12,12,14,10,36],name:"Vat tu theo SL"}));
 }
+
+/* ---------- bản .71: Điều kiện ép = Bảng tham số ép nhập tay theo mẫu NL-HD-23 (bỏ chụp ảnh), lưu và xem lại theo ngày ---------- */
+var BT_G=[["kk","Khóa khuôn",["Nhanh","Nhanh","Trung","Thấp","Cao"]],["mk","Mở khuôn",["Chậm","Chậm","Trung","Nhanh","Giảm"]],["ph","Phun nhựa",["1","2","3","4","5"]],["ba","Bảo áp",["1","2"]],["nc","Nóng chảy",["Đẩy trước","Trước","Trung","Sau","Đẩy sau"]],["tt","Ty đẩy – Tiến",["1","2"]],["tl","Ty đẩy – Lùi",["1","2"]]];
+var BT_R=[["pos","Vị trí (S) mm"],["p","Lực ép (P)"],["v","Tốc độ (V)"]];
+var BT_HEAD=[["name","Tên sản phẩm"],["cust","Khách hàng"],["mat","Nguyên liệu"],["color","Màu"],["dryT","Nhiệt độ sấy"],["dryH","Thời gian sấy"],["injT","Thời gian ép (±5%)"],["ton","Loại máy (tấn)"],["cyc","Chu kỳ (±5%)"],["gate","Tỉ lệ miệng nhựa"],["wt","Trọng lượng"],["coolT","TG làm lạnh (±5%)"],["cav","Số cavity"]];
+var BT_COOL=[["","—"],["lanh","Nước lạnh"],["may","Nước máy"],["nong","Nước nóng"]];
+var condDay="",condDays={},condOpen="",condDayBusy=false;
+function btFlat(form){var f={};if(!form)return f;Object.keys(form.h||{}).forEach(function(k){f["h."+k]=form.h[k];});
+  Object.keys(form.g||{}).forEach(function(g){var o=form.g[g]||{};["pos","p","v"].forEach(function(r){(o[r]||[]).forEach(function(v,i){if(v!=="")f["g."+g+"."+r+"."+i]=v;});});if(o.t)f["g."+g+".t"]=o.t;});return f;}
+function btNest(f){var out={h:{},g:{}};Object.keys(f||{}).forEach(function(k){if(k.slice(0,2)==="h."){var v=String(f[k]==null?"":f[k]).trim();if(v)out.h[k.slice(2)]=v;}});
+  BT_G.forEach(function(G){var o={t:String(f["g."+G[0]+".t"]||"").trim()};BT_R.forEach(function(R){o[R[0]]=G[2].map(function(_,i){return String(f["g."+G[0]+"."+R[0]+"."+i]||"").trim();});});out.g[G[0]]=o;});
+  out.h.mode=out.h.mode==="TK"?"TK":"TH";return out;}
+function btAny(f){return Object.keys(f||{}).some(function(k){return k!=="h.mode"&&String(f[k]==null?"":f[k]).trim()!=="";});}
+var newCond70=newCond;
+newCond=function(lot){var c=newCond70(lot);c.f={"h.mode":"TH"};return c;};
+function btAll(){var m={};conds.forEach(function(x){m[x.id]=x;});Object.keys(condDays).forEach(function(d){(condDays[d]||[]).forEach(function(x){if(x&&x.id&&!m[x.id])m[x.id]=x;});});return Object.keys(m).map(function(k){return m[k];});}
+/* lần ghi gần nhất có bảng tham số của cùng mã hàng (ưu tiên cùng máy) */
+function btLast(part,machine){var want=partBoth(part||"").map(nrm25),mc=String(machine||"").replace(/\D/g,""),best=null,bm=null;if(!want.length||!want[0])return null;
+  btAll().forEach(function(x){if(!x.form||want.indexOf(nrm25(x.part))<0)return;if(!best||x.at>best.at)best=x;if(String(x.machine)===mc&&(!bm||x.at>bm.at))bm=x;});return bm||best;}
+function btIn(k,c,ro,w,ph){var v=c.f[k]==null?"":c.f[k];return ro?'<b>'+(esc(v)||"&nbsp;")+'</b>':'<input data-bt="'+k+'" value="'+esc(v)+'" autocomplete="off"'+(w?' style="width:'+w+'px;padding:6px 4px;text-align:center"':'')+(ph?' placeholder="'+esc(ph)+'"':'')+'>';}
+function btSel(k,c,ro,opts){var v=c.f[k]==null?"":c.f[k];if(ro){var o=opts.filter(function(x){return x[0]===v;})[0];return '<b>'+esc(o?o[1]:v||"—")+'</b>';}
+  return '<select data-bt="'+k+'">'+opts.map(function(o){return '<option value="'+o[0]+'"'+(v===o[0]?" selected":"")+'>'+esc(o[1])+'</option>';}).join("")+'</select>';}
+function btMatrix(c,ro){
+  return '<div class="full" style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start">'+BT_G.map(function(G){var n=G[2].length;
+    return '<div style="border:1px solid var(--line,#d5dae3);border-radius:8px;padding:6px;overflow-x:auto;max-width:100%"><table style="width:auto"><thead><tr><th colspan="'+(n+1)+'" style="text-align:center">'+esc(G[1])+'</th></tr><tr><th></th>'+G[2].map(function(l){return '<th style="text-align:center;font-weight:500">'+esc(l)+'</th>';}).join("")+'</tr></thead><tbody>'+
+      BT_R.map(function(R){return '<tr><td style="white-space:nowrap"><b>'+(R[0]==="pos"?"S":R[0]==="p"?"P":"V")+'</b></td>'+G[2].map(function(_,i){return '<td style="text-align:center;padding:2px">'+btIn("g."+G[0]+"."+R[0]+"."+i,c,ro,54)+'</td>';}).join("")+'</tr>';}).join("")+
+      '<tr><td style="white-space:nowrap"><b>T</b></td><td colspan="'+n+'" style="text-align:center;padding:2px">'+btIn("g."+G[0]+".t",c,ro,Math.min(54*n,120),"giây")+'</td></tr></tbody></table></div>';}).join("")+
+    '</div><p class="hint full">S = Vị trí (mm, ±5%) · P = Lực ép (±5%) · V = Tốc độ (±5%) · T = Thời gian (giây, ±5%).</p>';
+}
+function btBody(c,ro){
+  var L=function(label,inner,full){return '<label class="f'+(full?" full":"")+'">'+label+inner+'</label>';},I=function(k,ph){return btIn(k,c,ro,0,ph);};
+  return BT_HEAD.map(function(h){return L(h[1],I("h."+h[0]));}).join("")+
+    '<h3 class="full" style="margin:10px 0 0">Tham số theo động tác</h3>'+btMatrix(c,ro)+
+    L("Thời gian gắn vật tư",I("h.tAttach"))+L("Thời gian robot",I("h.tRobot"))+L("Thời gian bảo vệ ty (giây)",I("h.tPin"))+L("Thời gian nạp nhiên liệu (giây)",I("h.tCharge"))+
+    '<h3 class="full" style="margin:10px 0 0">Giữ áp lực</h3>'+L("1. Thời gian",I("h.hT"))+L("2. Vị trí thời gian",I("h.hTpos"))+L("3. Lực ép",I("h.hP"))+L("4. Vị trí",I("h.hPos"))+
+    '<h3 class="full" style="margin:10px 0 0">Nhiệt độ ống dẫn nhựa (°C)</h3>'+L("M phun",I("h.tN"))+[1,2,3,4,5,6].map(function(i){return L("T"+i,I("h.T"+i));}).join("")+
+    '<h3 class="full" style="margin:10px 0 0">Tình trạng sản phẩm, khuôn và làm lạnh</h3>'+L("Tình trạng sản phẩm",btSel("h.spSt",c,ro,[["","—"],["OK","OK"],["NG","NG"]]))+L("Tình trạng khuôn",btSel("h.moldSt",c,ro,[["","—"],["OK","OK"],["NG","NG"]]))+
+    L("Làm lạnh khuôn trước",btSel("h.coolF",c,ro,BT_COOL))+L("Làm lạnh khuôn sau",btSel("h.coolB",c,ro,BT_COOL))+
+    L("Khuôn trước: nhiệt độ nước (°C)",I("h.wTempF","20 ±5"))+L("Khuôn trước: nhiệt độ khuôn (°C)",I("h.mTempF"))+L("Khuôn sau: nhiệt độ nước (°C)",I("h.wTempB","20 ±5"))+L("Khuôn sau: nhiệt độ khuôn (°C)",I("h.mTempB"))+
+    '<h3 class="full" style="margin:10px 0 0">Khuôn</h3>'+L("Trọng lượng khuôn",I("h.mKg"))+L("Chiều dài khuôn",I("h.mL"))+L("Chiều rộng khuôn",I("h.mW"))+L("Chiều cao khuôn",I("h.mH"))+
+    L("Vấn đề chú ý và vấn đề khác về thành hình",ro?'<b style="white-space:pre-wrap">'+(esc(c.f["h.notice"]||"")||"&nbsp;")+'</b>':'<textarea data-bt="h.notice" rows="2" maxlength="300">'+esc(c.f["h.notice"]||"")+'</textarea>',true)+
+    L("Lập",I("h.lap"))+L("Kiểm",I("h.kiem"))+L("Duyệt",I("h.duyet"));
+}
+function btDayList(d){var m={};conds.forEach(function(x){if(x.date===d)m[x.id]=x;});(condDays[d]||[]).forEach(function(x){if(x&&x.id)m[x.id]=x;});return Object.keys(m).map(function(k){return m[k];}).sort(function(a,b){return a.at<b.at?1:-1;});}
+async function btLoadDay(d){
+  if(condDayBusy||memMode)return;condDayBusy=true;
+  try{var r=await api("condDay",{date:d});condDays[d]=r.conds||[];}catch(e){condDays[d]=[];toast(errMsg(e,"Không tải được ngày này."));}
+  condDayBusy=false;render();
+}
+function btDoc(x){
+  var c={f:btFlat(x.form)},h=x.form.h||{};
+  return '<section class="card" id="bt-doc"><div class="row" style="justify-content:space-between"><h2>Bảng tham số ép · máy '+esc(x.machine)+' · '+esc(x.part)+'</h2><span class="row"><button type="button" class="btn small" data-act="bt-xlsx" data-id="'+esc(x.id)+'">Tải Excel</button>'+(canCond()?'<button type="button" class="btn small ghost" data-act="bt-copy" data-id="'+esc(x.id)+'">Chép sang bảng mới</button>':'')+'<button type="button" class="btn small ghost" data-act="bt-close">Đóng</button></span></div>'+
+    '<p>'+(h.mode==="TK"?"Thử khuôn":"Thành hình")+' · ghi lúc <b>'+fmtDate(x.at)+'</b> bởi '+esc(x.by)+(x.prodLot?' · lot <a href="#'+esc(lotHash(x.prodLot))+'">'+esc(x.prodLot)+'</a>':'')+' · '+pill25(x.result,COND_V)+(x.diffs&&x.diffs.length?' <span class="hint">'+esc(x.diffs.join("; "))+'</span>':'')+'</p>'+
+    '<div class="form">'+btBody(c,true)+(x.note?'<p class="full">Ghi chú: '+esc(x.note)+'</p>':'')+'</div></section>';
+}
+viewCond=function(){
+  if(!cond||!cond.f||(curCondLot&&lotKey(cond.lot)!==curCondLot&&!cond.touched))cond=newCond(curCondLot);
+  var c=cond,k=lotKey(c.lot),std=c.part?condStd(c.part,c.machine):null,T=today();
+  if(!condDay)condDay=T;
+  var last=btLast(c.part,c.machine),far=condDay<xntAdd(T,-110);
+  if(far&&condDays[condDay]===undefined&&!condDayBusy&&!memMode)btLoadDay(condDay);
+  var list=btDayList(condDay),open=condOpen?btAll().filter(function(x){return x.id===condOpen;})[0]:null;
+  var h='<section class="card"><h2>Điều kiện ép: Bảng tham số ép</h2><p class="hint">QA nhập các tham số đang chạy trên máy theo mẫu NL-HD-23 rồi bấm lưu. Mỗi lần lưu là một bảng, ghi theo ngày; xem lại ở phần bên dưới. App so chu kỳ, thời gian và nhiệt độ với điều kiện chuẩn đã duyệt 4M của mã hàng.</p>'+
+  (canCond()?'<form id="f-cond" class="form" novalidate>'+
+    '<label class="f">Loại'+btSel("h.mode",c,false,[["TH","Thành hình"],["TK","Thử khuôn"]])+'</label>'+
+    '<label class="f">Ngày<input value="'+esc(xntVn(T))+'" disabled></label>'+
+    '<label class="f">Lot sản xuất'+(c.f["h.mode"]==="TK"?"":" *")+'<input data-cd="lot" list="cd-lots" value="'+esc(c.lot)+'" placeholder="AM16-261129" autocapitalize="characters" autocomplete="off"><datalist id="cd-lots">'+knownLots().slice(0,150).map(function(x){return '<option value="'+esc(x)+'">';}).join("")+'</datalist></label>'+
+    '<label class="f">Số máy *<input data-cd="machine" inputmode="numeric" maxlength="3" value="'+esc(c.machine)+'"></label>'+
+    '<label class="f">Mã số sản phẩm *<input data-cd="part" value="'+esc(c.part)+'" autocapitalize="characters" autocomplete="off"></label>'+
+    (canScan()?'<div class="full row"><button type="button" class="btn small ghost" data-act="cd-scanlot">Quét QR lot sản xuất</button></div>':'')+
+    (last?'<div class="full row"><button type="button" class="btn small" data-act="bt-copy" data-id="'+esc(last.id)+'">Lấy số của lần ghi gần nhất</button><span class="hint">máy '+esc(last.machine)+' · '+fmtDate(last.at)+' · '+esc(last.by)+'. Lấy xong phải đối chiếu lại với màn hình máy rồi mới lưu.</span></div>':'')+
+    (c.part&&!std?'<p class="note full">Mã '+esc(c.part)+' chưa có điều kiện ép chuẩn trong tab DK_EpChuan. Vẫn lưu được, kết quả ghi là chưa có chuẩn.</p>':std?'<p class="hint full">Có điều kiện chuẩn: sai số ± '+esc(std.tol||"10")+'%'+(std.m4?' · 4M số '+esc(std.m4):'')+(std.date?' · duyệt '+esc(std.date):'')+'. Kết quả so chuẩn hiện sau khi lưu.</p>':'')+
+    btBody(c,false)+
+    '<label class="f full">Ghi chú<input data-cd="note" value="'+esc(c.note)+'" autocomplete="off"></label>'+
+    '<div class="full"><button class="btn"'+dis()+'>Lưu bảng tham số ép</button></div></form>':'<p class="hint">Bộ phận của bạn chỉ xem được. IQC/QA, Kỹ thuật, QLSX ghi mục này.</p>')+'</section>';
+  h+='<section class="card"><h2>Bảng tham số đã lưu theo ngày</h2><div class="grid"><label class="f">Ngày<input type="date" id="bt-day" value="'+esc(condDay)+'" max="'+esc(T)+'"></label></div>'+
+    (far&&condDays[condDay]===undefined?'<p class="hint">Đang tải ngày '+esc(xntVn(condDay))+'…</p>':list.length?'<div class="scroll"><table><thead><tr><th>Giờ</th><th>Máy</th><th>Mã hàng</th><th>Lot SX</th><th>Loại</th><th class="n">Chu kỳ</th><th>Kết quả so chuẩn</th><th>Người ghi</th><th></th></tr></thead><tbody>'+
+      list.map(function(x){var d=new Date(x.at);return '<tr><td>'+(isNaN(d)?"":p2(d.getHours())+":"+p2(d.getMinutes()))+'</td><td>'+esc(x.machine)+'</td><td><b>'+esc(x.part)+'</b>'+(x.form&&x.form.h&&x.form.h.name?'<br><span class="hint">'+esc(x.form.h.name)+'</span>':'')+'</td><td>'+(x.prodLot?'<a href="#'+esc(lotHash(x.prodLot))+'">'+esc(x.prodLot)+'</a>':'')+'</td><td>'+(x.form?(x.form.h.mode==="TK"?"Thử khuôn":"Thành hình"):'<span class="hint">ghi kiểu cũ</span>')+'</td><td class="n">'+(x.vals&&x.vals.cycle!=null?fmtN(x.vals.cycle):"")+'</td><td>'+pill25(x.result,COND_V)+(x.diffs&&x.diffs.length?'<br><span class="hint">'+esc(x.diffs.join("; "))+'</span>':'')+'</td><td>'+esc(x.by)+'</td><td>'+(x.form?'<button type="button" class="btn small ghost" data-act="bt-open" data-id="'+esc(x.id)+'">'+(condOpen===x.id?"Đang xem":"Xem")+'</button>':'')+'</td></tr>';}).join("")+'</tbody></table></div>':'<p class="empty">Ngày '+esc(xntVn(condDay))+' chưa có bảng tham số nào.</p>')+'</section>';
+  if(open&&open.form)h+=btDoc(open);
+  return h;
+};
+saveCond=async function(){
+  var c=cond,k=lotKey(c.lot),F=btNest(c.f);
+  if(!String(c.machine).replace(/\D/g,"")){toast("Nhập số máy.");return;}
+  if(!String(c.part||"").trim().toUpperCase().replace(/\s+/g,"")){toast("Nhập mã số sản phẩm.");return;}
+  if(F.h.mode!=="TK"&&!k){toast("Nhập lot sản xuất. Nếu là thử khuôn thì chọn loại Thử khuôn.");return;}
+  if(!btAny(c.f)){toast("Chưa nhập tham số nào.");return;}
+  if(memMode){toast("Chưa kết nối máy chủ.");return;}
+  pending++;writeSeq++;
+  try{var r=await api("condSave",{c:{id:c.id,prodLot:k,machine:c.machine,part:String(c.part||"").trim().toUpperCase().replace(/\s+/g,""),partAlt:partBoth(c.part),vals:{},form:F,note:c.note,src:"form"}});
+    conds.set(r.cond.id,r.cond);toast(r.cond.result==="OK"?"Đã lưu. Đúng điều kiện chuẩn.":r.cond.result==="LECH"?"Đã lưu. LỆCH CHUẨN: "+r.cond.diffs.join("; "):"Đã lưu. Mã này chưa có điều kiện chuẩn.");
+    var mc=c.machine,pt=c.part;cond=newCond(k);cond.machine=mc;cond.part=pt;cond.touched=true;condDay=today();condOpen=r.cond.id;}
+  catch(e){toast(errMsg(e,"Không lưu được. Kiểm tra mạng rồi thử lại."));}
+  finally{pending--;}
+  render();
+};
+function btXlsx(id){
+  var x=btAll().filter(function(v){return v.id===id;})[0];if(!x||!x.form)return;
+  var f=btFlat(x.form),g=function(k){return f[k]==null?"":f[k];},H=function(v,span){return {v:v,s:7,span:span||1};},V=function(v,span){return {v:v,s:6,span:span||1};},Tt=function(v,span){return {v:v,s:5,span:span||1};},N=28;
+  var d=String(x.date||"").split("-"),R=[];
+  R.push([Tt("AN MY N2P VINA CO., LTD",16),H("Lập",4),H("Kiểm",4),H("Duyệt",5)]);
+  R.push([Tt("887/12 Nguyễn Thị Minh Khai, KP Tân Phú 3, Phường Tân Đông Hiệp, TP. Hồ Chí Minh",16),V(g("h.lap"),4),V(g("h.kiem"),4),V(g("h.duyet"),5)]);
+  R.push([{v:"BẢNG THAM SỐ ÉP",s:9,span:N+1}]);
+  R.push([Tt((g("h.mode")==="TK"?"☐ Thành hình   ☑ Thử khuôn":"☑ Thành hình   ☐ Thử khuôn"),16),Tt("Ngày "+(d[2]||"")+" tháng "+(d[1]||"")+" năm "+(d[0]||"")+(x.prodLot?"   ·   Lot "+x.prodLot:""),13)]);
+  R.push([H("Số máy",3),H("Tên sản phẩm",5),H("Mã số sản phẩm",5),H("Khách hàng",4),H("Nguyên liệu",4),H("TG sấy, nhiệt độ sấy",4),H("Thời gian ép (±5%)",4)]);
+  R.push([V(x.machine,3),V(g("h.name"),5),V(x.part,5),V(g("h.cust"),4),V(g("h.mat"),4),V([g("h.dryT"),g("h.dryH")].filter(String).join(" · "),4),V(g("h.injT"),4)]);
+  R.push([H("Loại máy",3),H("Chu kỳ (±5%)",5),H("Tỉ lệ miệng nhựa",5),H("Trọng lượng",4),H("Màu",4),H("TG làm lạnh (±5%)",4),H("Số cavity",4)]);
+  R.push([V(g("h.ton"),3),V(g("h.cyc"),5),V(g("h.gate"),5),V(g("h.wt"),4),V(g("h.color"),4),V(g("h.coolT"),4),V(g("h.cav"),4)]);
+  R.push([H("Động tác",3)].concat(BT_G.map(function(G){return H(G[1],G[2].length);})));
+  R.push([H("Tham số",3)].concat([].concat.apply([],BT_G.map(function(G){return G[2].map(function(l){return H(l);});}))));
+  BT_R.forEach(function(Rw){R.push([H(Rw[1]+" (±5%)",3)].concat([].concat.apply([],BT_G.map(function(G){return G[2].map(function(_,i){var v=g("g."+G[0]+"."+Rw[0]+"."+i),n=Number(String(v).replace(",","."));return v!==""&&isFinite(n)&&/^-?[\d.,]+$/.test(v)?{v:n,s:8}:V(v);});}))));});
+  R.push([H("Thời gian (±5%)",3)].concat(BT_G.map(function(G){return V(g("g."+G[0]+".t"),G[2].length);})));
+  R.push([H("Thời gian gắn vật tư",5),V(g("h.tAttach"),9),H("Thời gian robot",5),V(g("h.tRobot"),10)]);
+  R.push([H("Thời gian bảo vệ ty (giây)",5),V(g("h.tPin"),9),H("Thời gian nạp nhiên liệu (giây)",5),V(g("h.tCharge"),10)]);
+  R.push([H("Giữ áp lực",5),H("1. Thời gian",3),V(g("h.hT"),3),H("2. Vị trí thời gian",3),V(g("h.hTpos"),3),H("3. Lực ép",3),V(g("h.hP"),3),H("4. Vị trí",3),V(g("h.hPos"),3)]);
+  R.push([H("Nhiệt độ ống dẫn nhựa",5),H("M phun",2),V(g("h.tN"),2)].concat([].concat.apply([],[1,2,3,4,5,6].map(function(i){return [H("T"+i,1),V(g("h.T"+i),2)];}))).concat([V("",2)]));
+  var cl=function(v){var o=BT_COOL.filter(function(z){return z[0]===v;})[0];return o&&v?o[1]:"";};
+  R.push([H("Tình trạng SP",5),V(g("h.spSt"),4),H("Tình trạng khuôn",5),V(g("h.moldSt"),4),H("Ghi chú",3),V(x.note||"",8)]);
+  R.push([H("Làm lạnh khuôn trước",5),V(cl(g("h.coolF")),4),H("Nhiệt độ nước",3),V(g("h.wTempF"),3),H("Nhiệt độ khuôn",3),V(g("h.mTempF"),3),Tt("",8)]);
+  R.push([H("Làm lạnh khuôn sau",5),V(cl(g("h.coolB")),4),H("Nhiệt độ nước",3),V(g("h.wTempB"),3),H("Nhiệt độ khuôn",3),V(g("h.mTempB"),3),Tt("",8)]);
+  R.push([H("Trọng lượng khuôn",5),V(g("h.mKg"),3),H("Chiều dài",3),V(g("h.mL"),3),H("Chiều rộng",3),V(g("h.mW"),3),H("Chiều cao",3),V(g("h.mH"),6)]);
+  R.push([H("Vấn đề chú ý và VĐ khác về TH",5),Tt(g("h.notice"),24)]);
+  R.push([Tt("Kết quả so với điều kiện chuẩn: "+(x.result==="OK"?"Đúng chuẩn":x.result==="LECH"?"LỆCH CHUẨN – "+(x.diffs||[]).join("; "):"Chưa có điều kiện chuẩn")+"   ·   Người ghi: "+(x.by||"")+" lúc "+fmtDate(x.at),N+1)]);
+  R.push([Tt("* Ghi chú: 1. Xác nhận cho điều chỉnh khi vượt quá dung sai cho phép. 2. Nếu tham số chuẩn có sự sai biệt sẽ ban hành lại.",21),Tt("NL-HD-23",8)]);
+  var cols=[];for(var i=0;i<=N;i++)cols.push(i<3?8:6.5);
+  saveFile("bang-tham-so-ep-M"+x.machine+"-"+String(x.part).replace(/[^\w-]/g,"")+"-"+x.date+".xlsx",xlsxBlob(R,{cols:cols,name:"Bang tham so ep"}));
+}
+document.addEventListener("input",function(e){var t=e.target,k=t&&t.dataset&&t.dataset.bt;if(k&&cond&&cond.f){cond.f[k]=t.value;cond.touched=true;}});
+document.addEventListener("change",function(e){var t=e.target;if(!t)return;var k=t.dataset&&t.dataset.bt;
+  if(k&&cond&&cond.f){cond.f[k]=t.value;cond.touched=true;if(k==="h.mode")render();}
+  else if(t.id==="bt-day"&&/^\d{4}-\d\d-\d\d$/.test(t.value||"")){condDay=t.value;condOpen="";render();}});
+document.addEventListener("click",function(e){var t=e.target.closest&&e.target.closest("[data-act]");if(!t)return;var a=t.dataset.act,id=t.dataset.id;
+  if(a==="bt-open"){condOpen=condOpen===id?"":id;render();var el=$("#bt-doc");if(el&&el.scrollIntoView)el.scrollIntoView({block:"start"});}
+  else if(a==="bt-close"){condOpen="";render();}
+  else if(a==="bt-xlsx")btXlsx(id);
+  else if(a==="bt-copy"){var x=btAll().filter(function(v){return v.id===id;})[0];if(!x||!x.form||!canCond())return;
+    if(!cond||!cond.f)cond=newCond(curCondLot);var keep=cond.f["h.mode"]||"TH";cond.f=btFlat(x.form);cond.f["h.mode"]=keep;if(!cond.machine)cond.machine=x.machine;if(!cond.part)cond.part=x.part;cond.touched=true;
+    render();window.scrollTo(0,0);toast("Đã lấy số của lần ghi "+fmtDate(x.at)+". Đối chiếu lại với màn hình máy rồi mới lưu.");}});
 
 function render(){
   if(needLogin){renderBanner();$("#view").innerHTML=view==="home"?viewHome(true):viewLogin();return;}
