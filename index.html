@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-+XuzzrxZwGJV1TeMsHII8kQMq5YLNXnXaOTQFQlfNg4=' 'sha256-a0T6JBBdtIeCmKi5Gv9v7YywWYEP/fQKAG9DTfeCuMM=' 'sha256-ivtt1ZDAcbSFhvGA62ejV/Jm+bpxHEeFAnPSSwQl5Dw='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-+XuzzrxZwGJV1TeMsHII8kQMq5YLNXnXaOTQFQlfNg4=' 'sha256-a0T6JBBdtIeCmKi5Gv9v7YywWYEP/fQKAG9DTfeCuMM=' 'sha256-kPzbdOPZ3VvcMG/jBCbLJiY9BTsjTYXzgEng8Qb3r4g='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ANMY N2P Warehouse Management System</title>
@@ -3654,7 +3654,7 @@ try{var sh0=parseFloat(localStorage.getItem("n2p-shift")||window.SHIFT_HOURS||8)
 function lotKey(v){return String(v||"").trim().toUpperCase().replace(/\s+/g,"");}
 function lotHash(p){return "lsx-"+encodeURIComponent(lotKey(p));}
 function lotSlips(k){var jl={};jobs.forEach(function(j){if(j.status!=="CANCEL"&&lotKey(j.prodLot)===k)jl[j.id]=1;});return Array.from(slips.values()).filter(function(s){return lotKey(s.prodLot)===k||(s.job&&jl[s.job]);}).sort(function(a,b){return a.createdAt<b.createdAt?-1:1;});}
-var CLIENT_VER="2026-12-20.76",srvVer=null,moldWarn="";
+var CLIENT_VER="2026-12-20.77",srvVer=null,moldWarn="";
 function sheetWarn(){return moldWarn?'<section class="card" style="border-color:var(--crit)"><h2>Sheet Khuôn đang lệch cột</h2><p>'+esc(moldWarn)+'</p><p class="hint">Danh sách khuôn tạm thời trống cho tới khi sửa xong. Dữ liệu trong sheet không bị xóa.</p></section>':"";}
 function verWarn(){
   if(memMode||srvVer===null||["QL","KT","QLSX","KH"].indexOf(myRole)<0)return "";
@@ -9967,6 +9967,87 @@ txTable=function(lots,hl,isMat){
 var viewTx75=viewTx;
 viewTx=function(){if(txCan()){if(!cdData&&!cdLoading&&(!cdErr||Date.now()-cdErrAt>3000))cdLoad();if(!llkData&&!llkLoading&&(!llkErr||Date.now()-llkErrAt>3000))llkLoad();}
   var h=viewTx75();return h.replace('<p class="hint"><b>Ngược</b>','<p class="hint">Hàng giao khách lấy từ bảng công nợ ('+(llkData?fmtN(llkData.length)+" dòng":"đang tải")+') và sản lượng từ nhật ký sản xuất đã nhập ('+(cdData?fmtN(cdData.nk.length)+" dòng":"đang tải")+') được ghép vào từng lot sản xuất. <a href="#can-doi">Nhập / làm mới file</a></p><p class="hint"><b>Ngược</b>');};
+
+/* ---------- bản .77: hàng sản xuất nhiều ngày gom lại giao một lần – phân bổ từng phiếu giao về các lot sản xuất theo nhập trước xuất trước (FIFO) ---------- */
+var faCache=null;
+function faBuild(){
+  var nk=(cdData&&cdData.nk)||[],bc=(cdData&&cdData.bc)||[],cn=llkData||[],sig=nk.length+"|"+bc.length+"|"+cn.length+"|"+(cn[0]?cn[0].id:"")+"|"+(cn.length?cn[cn.length-1].st:"");
+  if(faCache&&faCache.sig===sig)return faCache;
+  var by={};nk.forEach(function(r){if(!(r[6]>0))return;var p=String(r[3]),tag=(/#(\d+)/.exec(p)||[])[1]||"",b=normC(p.replace(/#.*$/,""));if(!b)return;var lot=cdLot(r[4]),k=r[0]+"|"+lot+"|"+tag,g=by[b]||(by[b]={m:{},list:[]});
+    if(!g.m[k]){g.m[k]={date:r[0],lot:lot,mc:String(r[2]||""),tag:tag,qty:0,code:p.replace(/#.*$/,"")};g.list.push(g.m[k]);}g.m[k].qty+=r[6];});
+  var openOf=function(code,month){var o=null;bc.forEach(function(r){if(r.month===month&&normC(r.code)===normC(code))o=(o||0)+r.open;});return o;};
+  var ships={};cn.forEach(function(r){var j=llkJudge(r.st,r.note);if(j.cancel)return;var k=normC(r.code);(ships[k]||(ships[k]=[])).push({r:r,ret:j.ret,res:j.res});});
+  var out={sig:sig,byShip:{},byLot:{},codes:{}};
+  Object.keys(ships).forEach(function(k){var S=ships[k].sort(function(a,b){return a.r.date<b.r.date?-1:a.r.date>b.r.date?1:0;}),code=S[0].r.code;
+    var tag="",subs=[];S.forEach(function(s){String(s.r.sub||"").split(/[\s,;\/+&]+/).forEach(function(t){var m=/^#(\d+)$/.exec(t);if(m)tag=tag||m[1];else{var c=cdCode(t);if(cdEstec(c)&&subs.indexOf(c)<0)subs.push(c);}});});
+    var src=code,P=by[k]?by[k].list:null;
+    if(!P||!P.length){var cands=subs.slice();try{var b=bomOfPart(code);if(b&&b.btp&&cands.indexOf(b.btp)<0)cands.push(b.btp);}catch(e){}
+      for(var i=0;i<cands.length&&(!P||!P.length);i++){var g=by[normC(cands[i])];if(g&&g.list.length){P=g.list;src=cands[i];}}}
+    P=(P||[]).slice().sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:a.lot<b.lot?-1:1;});
+    var start=S[0].r.date.slice(0,7)+"-01",month=start.slice(0,7),O=openOf(code,month);if(src!==code){var o2=openOf(src,month);if(o2!=null)O=(O||0)+o2;}
+    var pre=P.filter(function(x){return x.date<start;}),cur=P.filter(function(x){return x.date>=start;}),layers=[],preI=pre.length-1,est=false;
+    if(O==null){/* chưa có tồn đầu tháng: ước lượng mức tồn tối thiểu phải có để đủ hàng cho từng phiếu giao */
+      var cs=0,mx=0;S.forEach(function(s2){cs+=s2.r.qty;var cp=0;cur.forEach(function(x){if(x.date<=s2.r.date)cp+=x.qty;});if(cs-cp>mx)mx=cs-cp;});O=mx;est=true;}
+    if(O!=null&&O>0){var need=O,take=[];while(need>0&&preI>=0){var x=pre[preI--],q=Math.min(need,x.qty);take.unshift({date:x.date,lot:x.lot,mc:x.mc,tag:x.tag,rem:q,open:true});need-=q;}
+      if(need>0)layers.push({date:"",lot:"",mc:"",rem:need,open:true,unknown:true});layers=layers.concat(take);}
+    cur.forEach(function(x){layers.push({date:x.date,lot:x.lot,mc:x.mc,tag:x.tag,rem:x.qty});});
+    var info={code:code,src:src,open:O,openEst:est,start:start,ships:[],noProd:!P.length};
+    S.forEach(function(s){var r=s.r,need=r.qty,al=[],st=(/#0*(\d+)/.exec(String(r.sub||""))||[])[1]||"",tagOk=function(L){return !st||!L.tag||String(+L.tag)===st;},lab=cdLot(String(r.lot||"").split(/[\s,;\/+&]+/)[0]),push=function(L,q,direct){var e=null;for(var i=0;i<al.length;i++)if(al[i].lot===L.lot&&al[i].date===L.date)e=al[i];if(!e){e={lot:L.lot,date:L.date,mc:L.mc,qty:0,open:!!L.open,unknown:!!L.unknown,direct:!!direct};al.push(e);}e.qty+=q;L.rem-=q;need-=q;};
+      layers.forEach(function(L){if(need>0&&L.rem>0&&L.lot&&L.lot===lab&&L.date<=r.date&&tagOk(L))push(L,Math.min(need,L.rem),true);});
+      layers.forEach(function(L){if(need>0&&L.rem>0&&(L.unknown||L.date<=r.date)&&tagOk(L))push(L,Math.min(need,L.rem));});
+      layers.forEach(function(L){if(need>0&&L.rem>0&&(L.unknown||L.date<=r.date))push(L,Math.min(need,L.rem));});
+      if(need>0)al.push({lot:"",date:"",mc:"",qty:need,unknown:true,short:true});
+      al.sort(function(a,b){return (a.date||"")<(b.date||"")?-1:1;});
+      var rec={r:r,ret:s.ret,res:s.res,label:lab,alloc:al,src:src};out.byShip[r.id]=rec;info.ships.push(rec);
+      al.forEach(function(a){if(!a.lot)return;(out.byLot[a.lot]||(out.byLot[a.lot]=[])).push({rec:rec,qty:a.qty,a:a});});});
+    info.left=layers.filter(function(L){return L.rem>0&&L.lot;}).map(function(L){return {lot:L.lot,date:L.date,qty:L.rem};});
+    out.codes[k]=info;});
+  faCache=out;return out;
+}
+function faAllocText(rec,max){
+  var a=rec.alloc;if(!a.length)return '<span class="hint">chưa có dữ liệu</span>';
+  return a.slice(0,max||30).map(function(x){return x.lot?'<a href="#'+esc(lotHash(x.lot))+'"><b>'+esc(x.lot)+'</b></a> <span class="hint">'+esc(xntVn(x.date).slice(0,5))+(x.mc?' · máy '+esc(x.mc):'')+'</span> '+fmtN(x.qty):'<span class="pill warn">'+(x.short?"Chưa có sản lượng tương ứng ":"Tồn đầu kỳ chưa rõ lot ")+fmtN(x.qty)+'</span>';}).join(" · ")+(a.length>(max||30)?' · <span class="hint">+'+(a.length-(max||30))+' lot</span>':'');
+}
+function faBlock(q){
+  var Q=String(q||"").trim().toUpperCase().replace(/\s+/g,"");if(!Q||!llkData)return "";var fa=faBuild(),lab=cdLot(Q),nq=normC(Q.replace(/#.*$/,"")),recs=[];
+  Object.keys(fa.byShip).forEach(function(id){var x=fa.byShip[id];if(x.label===lab||normC(x.r.code)===nq)recs.push(x);});
+  if(!recs.length)return "";recs.sort(function(a,b){return a.r.date<b.r.date?-1:a.r.date>b.r.date?1:0;});
+  var codes={};recs.forEach(function(x){codes[normC(x.r.code)]=1;});
+  var h='<h3 style="margin:14px 0 4px">Hàng giao khách: mỗi phiếu giao lấy từ những lot sản xuất nào</h3><p class="hint">Hàng sản xuất nhiều ngày rồi gom lại giao một lần, nên lot ghi trên phiếu giao không phải là lot sản xuất duy nhất. App phân bổ từng phiếu theo nhập trước xuất trước: lấy tồn đầu tháng (là các lot sản xuất gần nhất trước đó), rồi đến sản lượng trong tháng, chỉ lấy hàng sản xuất trước hoặc đúng ngày giao.</p>';
+  Object.keys(codes).forEach(function(k){var c=fa.codes[k];if(!c)return;h+='<p><b>'+esc(c.code)+'</b>: sản lượng lấy theo mã <b>'+esc(c.src)+'</b> trong nhật ký sản xuất'+(c.openEst?' · <span class="pill warn">báo cáo số lượng chưa có tồn đầu tháng của mã này</span> app tạm tính tồn đầu tối thiểu <b>'+fmtN(c.open)+'</b> để đủ hàng giao':' · tồn đầu tháng theo báo cáo số lượng <b>'+fmtN(c.open)+'</b>')+(c.noProd?' · <span class="pill crit">không thấy sản lượng của mã này trong nhật ký</span>':'')+(c.left.length?' · còn chưa giao: '+c.left.slice(-6).map(function(x){return esc(x.lot)+' '+fmtN(x.qty);}).join(", ")+(c.left.length>6?' …':''):'')+'</p>';});
+  h+='<div class="scroll"><table><thead><tr><th>Ngày giao</th><th>Mã hàng</th><th class="n">Số lượng</th><th>Lot ghi trên phiếu</th><th>Lấy từ lot sản xuất (FIFO) · số lượng</th><th>Tình trạng</th></tr></thead><tbody>'+recs.slice(0,80).map(function(x){var r=x.r;
+    return '<tr><td>'+esc(xntVn(r.date))+'<br><span class="hint">phiếu '+esc(r.slip)+'</span></td><td><b>'+esc(r.code)+'</b>'+(r.sub?'<br><span class="hint">'+esc(r.sub)+'</span>':'')+'</td><td class="n">'+fmtN(r.qty)+'</td><td>'+esc(r.lot)+'</td><td style="min-width:320px">'+faAllocText(x)+'</td><td>'+(x.ret?'<span class="pill warn">Trả về</span>':x.res==="NG"?'<span class="pill crit">NG</span>':x.res==="OK"?'<span class="pill ok">OK</span>':'<span class="pill">Chờ kết quả</span>')+(r.note?'<br><span class="hint">'+esc(r.note)+'</span>':'')+'</td></tr>';}).join("")+'</tbody></table></div>'+(recs.length>80?'<p class="hint">Chỉ hiện 80 phiếu đầu.</p>':'');
+  return h;
+}
+var txIndex76=txIndex;
+txIndex=function(){
+  var L=txIndex76();if(!llkData)return L;var fa=faBuild();
+  var get=function(k){return L[k]||(L[k]={k:k,machine:"",date:xntLotDay(k)||"",parts:{},sPart:"",ok:0,ng:0,hasOut:false,slips:[],mats:[],ht:[],ship:[]});};
+  Object.keys(L).forEach(function(k){var x=L[k];x.ship=x.ship.filter(function(s){return !s.cn;});x.shipParts=null;});
+  Object.keys(fa.byShip).forEach(function(id){var rec=fa.byShip[id],r=rec.r,any=false,mk=function(q,fifo){return {cn:true,qty:q,s:{id:"",shipLot:"Giao "+xntVn(r.date).slice(0,5),date:r.date,part:r.code,pxk:r.slip,st:(rec.ret?"trả về":rec.res==="NG"?"NG":rec.res==="OK"?"":"chờ kết quả"),of:r.qty,label:r.lot,fifo:fifo}};};
+    rec.alloc.forEach(function(a){if(!a.lot)return;any=true;var x=get(a.lot);x.ship.push(mk(a.qty,true));(x.shipParts||(x.shipParts={}))[r.code]=1;});
+    if(!any&&rec.label&&/^[A-Z]{2}\d{1,3}-\d{6}$/.test(rec.label)){var y=get(rec.label);y.ship.push(mk(r.qty,false));(y.shipParts||(y.shipParts={}))[r.code]=1;}});
+  Object.keys(L).forEach(function(k){var x=L[k];if(!x.hasOut&&!x.slips.length&&!x.ht.length&&!x.ship.length){delete L[k];return;}x.noMat=x.hasOut&&!x.mats.some(function(m){return !m.ht;});x.noOut=!x.hasOut;x.noHT=!x.ht.length;x.noShip=!x.ship.length;});
+  return L;
+};
+var txFind76=txFind;
+txFind=function(q,L){
+  var Q=String(q||"").trim().toUpperCase().replace(/\s+/g,""),r=txFind76(q,L);if(!Q||!llkData)return r;
+  var fa=faBuild(),lab=cdLot(Q),ks={};Object.keys(fa.byShip).forEach(function(id){var x=fa.byShip[id];if(x.label===lab)x.alloc.forEach(function(a){if(a.lot&&L[a.lot])ks[a.lot]=1;});});
+  var lots=Object.keys(ks).map(function(k){return L[k];}).sort(function(a,b){return a.date<b.date?-1:1;});
+  if(lots.length&&(!r||r.none||r.type==="Lot sản xuất")){if(r&&r.type==="Lot sản xuất"&&r.lots[0]&&!ks[r.lots[0].k])lots.push(r.lots[0]);return {type:"Lot ghi trên phiếu giao hàng",dir:"back",lots:lots,hl:""};}
+  return r;
+};
+var txTable76=txTable;
+txTable=function(lots,hl,isMat){
+  var h=txTable76(lots,hl,isMat),i=0;
+  return h.replace(/<td>((?:(?!<td>|<\/td>).)*)<\/td><\/tr>/g,function(m,inner){var x=lots[i++];if(!x)return m;var cn=x.ship.filter(function(s){return s.cn;});if(!cn.length)return m;
+    var keep=inner.split("<br>").filter(function(p){return p.indexOf("<b>Giao ")!==0&&p.indexOf("Tổng giao theo công nợ")<0&&p.indexOf("phiếu khác</span>")<0&&p.indexOf("chưa xuất hàng")<0;}).join("<br>"),tot=0;cn.forEach(function(s){tot+=s.qty;});
+    var add=cn.slice(0,6).map(function(s){return '<b>'+esc(s.s.shipLot)+'</b> <span class="hint">'+esc(s.s.part)+' · <b>'+fmtN(s.qty)+'</b>'+(s.qty!==s.s.of?' trong phiếu '+fmtN(s.s.of):'')+' pcs · phiếu '+esc(s.s.pxk)+(s.s.label?' · nhãn lot '+esc(s.s.label):'')+(s.s.st?' · '+esc(s.s.st):'')+(s.s.fifo?'':' · chưa có sản lượng để phân bổ')+'</span>';}).join("<br>")+(cn.length>6?'<br><span class="hint">+'+(cn.length-6)+' phiếu khác</span>':'')+'<br><span class="hint">Đã giao từ lot này (theo FIFO): '+fmtN(tot)+' pcs</span>';
+    return '<td>'+(keep?keep+"<br>":"")+add+'</td></tr>';});
+};
+var viewTx76=viewTx;
+viewTx=function(){var h=viewTx76(),b="";try{b=txCan()?faBlock(txQ):"";}catch(e){b="";}return b?h.replace('</section>',b+'</section>'):h;};
 
 function render(){
   if(needLogin){renderBanner();$("#view").innerHTML=view==="home"?viewHome(true):viewLogin();return;}
