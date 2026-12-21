@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-+XuzzrxZwGJV1TeMsHII8kQMq5YLNXnXaOTQFQlfNg4=' 'sha256-a0T6JBBdtIeCmKi5Gv9v7YywWYEP/fQKAG9DTfeCuMM=' 'sha256-yj0YUc2VKFMTmXjS9GGz3VrukOLLm7w5+cYEmH/8geI='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-+XuzzrxZwGJV1TeMsHII8kQMq5YLNXnXaOTQFQlfNg4=' 'sha256-a0T6JBBdtIeCmKi5Gv9v7YywWYEP/fQKAG9DTfeCuMM=' 'sha256-2IVRXFRb7Mg/ME6lXHdhTnfFJ+bWWP/BITmAu4AhacM='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ANMY N2P Warehouse Management System</title>
@@ -3654,7 +3654,7 @@ try{var sh0=parseFloat(localStorage.getItem("n2p-shift")||window.SHIFT_HOURS||8)
 function lotKey(v){return String(v||"").trim().toUpperCase().replace(/\s+/g,"");}
 function lotHash(p){return "lsx-"+encodeURIComponent(lotKey(p));}
 function lotSlips(k){var jl={};jobs.forEach(function(j){if(j.status!=="CANCEL"&&lotKey(j.prodLot)===k)jl[j.id]=1;});return Array.from(slips.values()).filter(function(s){return lotKey(s.prodLot)===k||(s.job&&jl[s.job]);}).sort(function(a,b){return a.createdAt<b.createdAt?-1:1;});}
-var CLIENT_VER="2026-12-21.82",srvVer=null,moldWarn="";
+var CLIENT_VER="2026-12-21.83",srvVer=null,moldWarn="";
 function sheetWarn(){return moldWarn?'<section class="card" style="border-color:var(--crit)"><h2>Sheet Khuôn đang lệch cột</h2><p>'+esc(moldWarn)+'</p><p class="hint">Danh sách khuôn tạm thời trống cho tới khi sửa xong. Dữ liệu trong sheet không bị xóa.</p></section>':"";}
 function verWarn(){
   if(memMode||srvVer===null||["QL","KT","QLSX","KH"].indexOf(myRole)<0)return "";
@@ -10382,16 +10382,17 @@ function nhTable(list,act){
 }
 function viewNh(){
   if(!nhSee())return '<section class="card"><h2>Nhật ký hoàn thành</h2><p class="hint">Trang này không dành cho tài khoản công nhân đứng máy.</p></section>';
-  nhNeed();if(!nhFrom){nhFrom=today().slice(0,8)+"01";nhTo=today();}
+  nhNeed();try{if(typeof cdNeed==="function"&&txCan())cdNeed();}catch(e){}if(!nhFrom){nhFrom=today().slice(0,8)+"01";nhTo=today();}
   var h='<section class="card"><div class="row" style="justify-content:space-between"><h2>Nhật ký hoàn thành · dán packing, in ấn</h2><span class="row"><a class="btn small ghost" href="#vt-ht">Vật tư hoàn thành</a><a class="btn small ghost" href="#nhat-ky">Nhật ký sản xuất</a></span></div>'+
     '<p class="hint">Mã hàng nào BOM có packing, gioăng hoặc mực in thì mỗi lot sản xuất tự có một lot hoàn thành chờ làm. Ghi một dòng nhật ký cho mỗi ca làm; app tự lấy vật tư kho đã xuất cho bộ phận hoàn thành gắn với lot sản xuất đó để truy xuất.</p>'+
     (nhErr?'<p class="note">'+esc(nhErr)+'</p>':'')+(nhRows?'':'<p class="hint">Đang tải…</p>');
   if(nhForm)h+=nhFormHtml();else if(nhCan())h+='<div class="row"><button type="button" class="btn" data-act="nh-new">Ghi nhật ký hoàn thành</button></div>';
   h+='</section>';
-  var op=nhOpenLots(),todo=op.filter(function(x){return x.left>0;}),show=nhShowAll?op:todo;
+  var op=nhOpenLots(),todo=op.filter(function(x){return x.left>0;}),show=nhShowAll?op:todo,nInf=op.filter(function(x){return x.infer>0;}).length,hasCn=typeof llkData!=="undefined"&&llkData&&llkData.length&&typeof cdData!=="undefined"&&cdData;
+  h+='<section class="card"><p class="hint" style="margin:0"><b>Nối với hàng đã giao:</b> '+(hasCn?'app phân bổ từng phiếu giao trong bảng công nợ về các lot sản xuất (nhập trước xuất trước). Lot đã giao được coi là đã hoàn thành, ngày hoàn thành = ngày giao '+(nhShipGap()<0?'trừ '+(-nhShipGap()):'cộng '+nhShipGap())+' ngày (không sớm hơn ngày sản xuất). Hiện có <b>'+nInf+'</b> lot được nội suy như vậy; số đã giao không còn nằm trong "Còn lại". Đây là suy ra từ số liệu, không phải dòng nhật ký người làm ghi.':'chưa có bảng công nợ giao hàng hoặc nhật ký sản xuất Excel trên app nên chưa nội suy được lot nào đã giao. Nhập ở trang Cân đối tồn kho.')+'</p></section>';
   h+='<section class="card"><div class="row" style="justify-content:space-between"><h2>Lot hoàn thành tự mở ('+todo.length+' đang chờ làm)</h2><button type="button" class="btn small ghost" data-act="nh-all">'+(nhShowAll?"Chỉ hiện lot chờ làm":"Hiện cả lot đã làm xong")+'</button></div>'+
-    (show.length?'<div class="scroll"><table><thead><tr><th>Lot sản xuất</th><th>Mã hàng</th><th>Bộ phận</th><th>Lot hoàn thành</th><th class="n">Ép đạt</th><th class="n">Đã hoàn thành</th><th class="n">NG</th><th class="n">Còn lại</th><th></th></tr></thead><tbody>'+
-      show.slice(0,120).map(function(x){return '<tr><td><a href="#'+esc(lotHash(x.lot))+'"><b>'+esc(x.lot)+'</b></a><br><span class="hint">'+esc(x.date.split("-").reverse().join("/"))+'</span></td><td>'+esc(x.part)+'</td><td>'+esc(NH_TEAM[x.team])+'</td><td>'+(x.ht.length?esc(x.ht.join(", ")):'<span class="hint">'+esc(nhHtLot(x.lot,today()))+' nếu làm hôm nay</span>')+'</td><td class="n">'+fmtN(x.made)+'</td><td class="n">'+fmtN(x.done)+'</td><td class="n">'+(x.ng?'<b style="color:#b00020">'+fmtN(x.ng)+'</b>':"0")+'</td><td class="n">'+(x.left<0?'<b style="color:#b00020">'+fmtN(x.left)+'</b>':fmtN(x.left))+'</td><td>'+(nhCan()&&x.left>0?'<button type="button" class="btn small" data-act="nh-new" data-lot="'+esc(x.lot)+'" data-team="'+x.team+'">Ghi nhật ký</button>':x.left<0?'<span class="pill warn">Vượt số ép</span>':x.left===0?'<span class="pill ok">Xong</span>':'')+'</td></tr>';}).join("")+'</tbody></table></div>':
+    (show.length?'<div class="scroll"><table><thead><tr><th>Lot sản xuất</th><th>Mã hàng</th><th>Bộ phận</th><th>Lot hoàn thành</th><th class="n">Ép đạt</th><th class="n">Đã hoàn thành</th><th class="n">NG</th><th class="n">Đã giao (nội suy)</th><th>Vật tư đã gắn</th><th class="n">Còn lại</th><th></th></tr></thead><tbody>'+
+      show.slice(0,120).map(function(x){return '<tr><td><a href="#'+esc(lotHash(x.lot))+'"><b>'+esc(x.lot)+'</b></a><br><span class="hint">'+esc(x.date.split("-").reverse().join("/"))+'</span></td><td>'+esc(x.part)+'</td><td>'+esc(NH_TEAM[x.team])+'</td><td>'+(x.ht.length||(x.shipHt&&x.shipHt.length)?esc(x.ht.join(", "))+(x.shipHt&&x.shipHt.length?(x.ht.length?'<br>':'')+'<span class="hint">'+esc(x.shipHt.filter(function(t){return x.ht.indexOf(t)<0;}).join(", "))+(x.shipHt.some(function(t){return x.ht.indexOf(t)<0;})?' (nội suy theo ngày giao)':'')+'</span>':''):'<span class="hint">'+esc(nhHtLot(x.lot,today()))+' nếu làm hôm nay</span>')+'</td><td class="n">'+fmtN(x.made)+'</td><td class="n">'+fmtN(x.done)+'</td><td class="n">'+(x.ng?'<b style="color:#b00020">'+fmtN(x.ng)+'</b>':"0")+'</td><td class="n">'+(x.ship?fmtN(x.ship)+'<br><span class="hint">giao '+esc(x.shipAt.slice(0,3).join(", "))+(x.shipAt.length>3?" +"+(x.shipAt.length-3):"")+'</span>':'—')+'</td><td>'+(x.mat?'<span class="pill ok">'+x.mat+' dòng</span>':x.ship?'<span class="pill warn">Chưa gắn</span>':'<span class="hint">chưa</span>')+'</td><td class="n">'+(x.left<0?'<b style="color:#b00020">'+fmtN(x.left)+'</b>':fmtN(x.left))+'</td><td>'+(nhCan()&&x.left>0?'<button type="button" class="btn small" data-act="nh-new" data-lot="'+esc(x.lot)+'" data-team="'+x.team+'">Ghi nhật ký</button>':x.left<0?'<span class="pill warn">Vượt số ép</span>':x.left===0?(x.infer>0?'<span class="pill ok">Đã giao</span>':'<span class="pill ok">Xong</span>'):'')+'</td></tr>';}).join("")+'</tbody></table></div>':
       '<p class="hint">Không có lot nào đang chờ. Lot chỉ tự mở khi lot sản xuất đã có sản lượng trên app trong 60 ngày gần đây và BOM của mã có packing, gioăng hoặc mực in.</p>')+'</section>';
   var list=nhList();
   h+='<section class="card"><h2>Sổ nhật ký hoàn thành</h2><div class="grid"><label class="f">Từ ngày<input type="date" id="nh-from" value="'+esc(nhFrom)+'"></label><label class="f">Đến ngày<input type="date" id="nh-to" value="'+esc(nhTo)+'"></label><label class="f">Bộ phận<select id="nh-teamf"><option value="">Tất cả</option>'+Object.keys(NH_TEAM).map(function(t){return '<option value="'+t+'"'+(t===nhTeamF?" selected":"")+'>'+NH_TEAM[t]+'</option>';}).join("")+'</select></label></div>'+
@@ -10650,6 +10651,23 @@ viewLot=function(){var h=viewLot81();try{var k='<section class="card"><h2>Vị t
     var c=mapLotCard([curLot]),p=h.indexOf('</section>');if(c)h=p>=0?h.slice(0,p+10)+c+h.slice(p+10):h+c;}catch(e){}return h;};
 var viewThtDoc81=viewThtDoc;
 viewThtDoc=function(){var h=viewThtDoc81();try{var t=thtTems.filter(function(x){return x.id===curTht;})[0];if(t){var lots=[t.prodLot].concat(Array.isArray(t.prodLots)?t.prodLots:[]).filter(Boolean);ktpNeed();var x=mapLotCells(lots);if(x.txt.length)h+=mapLotCard(lots);}}catch(e){}return h;};
+
+/* ---------- bản .83: nhật ký hoàn thành nối với hàng đã giao (công nợ, phân bổ FIFO) — nội suy lot sản xuất đã hoàn thành ---------- */
+function nhShipGap(){var v=Number(window.HT_CACH_NGAY_GIAO);return isFinite(v)&&Math.abs(v)<=30?Math.round(v):-1;}
+function nhAddDay(d,n){var t=new Date(d+"T00:00:00Z");t.setUTCDate(t.getUTCDate()+n);return t.toISOString().slice(0,10);}
+function nhSameCode(rec,part){try{var p=normC(part);if(normC(rec.r.code)===p||normC(rec.src)===p)return true;var a=bomFor(rec.r.code,""),b=bomFor(part,"");if(a&&b&&a.key.replace(/\s*#.*$/,"")===b.key.replace(/\s*#.*$/,""))return true;var c=bomFor(rec.src,"");return !!(c&&b&&c.key.replace(/\s*#.*$/,"")===b.key.replace(/\s*#.*$/,""));}catch(e){return false;}}
+function nhMatOf(lot){var n=0;htSlips().forEach(function(s){(s.alloc||[]).forEach(function(a){if(lotKey(a.lot)===lot)n++;});});return n;}
+var nhOpenLots82=nhOpenLots;
+nhOpenLots=function(){
+  var a=nhOpenLots82(),fa=null;try{if(typeof llkData!=="undefined"&&llkData&&typeof cdData!=="undefined"&&cdData)fa=faBuild();}catch(e){fa=null;}
+  var gap=nhShipGap();
+  a.forEach(function(x){x.ship=0;x.shipHt=[];x.shipAt=[];x.mat=nhMatOf(x.lot);x.infer=0;if(!fa)return;
+    (fa.byLot[x.lot]||[]).forEach(function(e){var r=e.rec.r;if(e.rec.ret||!nhSameCode(e.rec,x.part))return;
+      var d=nhAddDay(r.date,gap);if(d<x.date)d=x.date;if(gap<=0&&d>r.date)d=r.date;if(d>today())d=today();
+      x.ship+=e.qty;var ht=nhHtLot(x.lot,d);if(ht&&x.shipHt.indexOf(ht)<0)x.shipHt.push(ht);var dv=r.date.split("-").reverse().join("/").slice(0,5)+(r.slip?" "+r.slip:"");if(x.shipAt.indexOf(dv)<0)x.shipAt.push(dv);});
+    x.infer=Math.max(0,Math.min(x.ship-x.done,x.made-x.done-x.ng));x.left=x.made-x.done-x.ng-x.infer;});
+  return a;
+};
 
 function render(){
   if(needLogin){renderBanner();$("#view").innerHTML=view==="home"?viewHome(true):viewLogin();return;}
