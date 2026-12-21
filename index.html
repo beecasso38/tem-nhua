@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-+XuzzrxZwGJV1TeMsHII8kQMq5YLNXnXaOTQFQlfNg4=' 'sha256-a0T6JBBdtIeCmKi5Gv9v7YywWYEP/fQKAG9DTfeCuMM=' 'sha256-24XtUteIUtxkYkfFSPo7iGwDG8TFijGXWbP0k1cAYQU='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-+XuzzrxZwGJV1TeMsHII8kQMq5YLNXnXaOTQFQlfNg4=' 'sha256-a0T6JBBdtIeCmKi5Gv9v7YywWYEP/fQKAG9DTfeCuMM=' 'sha256-VchecHzkQaqFJkOt7EIJkEGFQcQlQ5PVo4YyZBfVNZM='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ANMY N2P Warehouse Management System</title>
@@ -3654,7 +3654,7 @@ try{var sh0=parseFloat(localStorage.getItem("n2p-shift")||window.SHIFT_HOURS||8)
 function lotKey(v){return String(v||"").trim().toUpperCase().replace(/\s+/g,"");}
 function lotHash(p){return "lsx-"+encodeURIComponent(lotKey(p));}
 function lotSlips(k){var jl={};jobs.forEach(function(j){if(j.status!=="CANCEL"&&lotKey(j.prodLot)===k)jl[j.id]=1;});return Array.from(slips.values()).filter(function(s){return lotKey(s.prodLot)===k||(s.job&&jl[s.job]);}).sort(function(a,b){return a.createdAt<b.createdAt?-1:1;});}
-var CLIENT_VER="2026-12-21.84",srvVer=null,moldWarn="";
+var CLIENT_VER="2026-12-21.86",srvVer=null,moldWarn="";
 function sheetWarn(){return moldWarn?'<section class="card" style="border-color:var(--crit)"><h2>Sheet Khuôn đang lệch cột</h2><p>'+esc(moldWarn)+'</p><p class="hint">Danh sách khuôn tạm thời trống cho tới khi sửa xong. Dữ liệu trong sheet không bị xóa.</p></section>':"";}
 function verWarn(){
   if(memMode||srvVer===null||["QL","KT","QLSX","KH"].indexOf(myRole)<0)return "";
@@ -10319,7 +10319,7 @@ function nhOpenLots(){
   var by={},cut=new Date(Date.now()-60*864e5).toISOString().slice(0,10);
   liveOuts().forEach(function(o){if(o.timeOnly||!o.prodLot||o.date<cut)return;var k=lotKey(o.prodLot),ts=nhTeams(o.part,o.machine);if(!k||!ts.length)return;
     ts.forEach(function(t){var id=k+"|"+t,x=by[id]||(by[id]={lot:k,team:t,part:"",made:0,date:o.date,done:0,ng:0,ht:[]});x.made+=num(o.ok)||0;if(o.date>=x.date){x.date=o.date;}var b=bomFor(o.part,o.machine);x.part=b?b.key:String(o.part||"").toUpperCase();});});
-  nhLive().forEach(function(e){var x=by[lotKey(e.prodLot)+"|"+e.team];if(!x)return;x.done+=num(e.ok)||0;x.ng+=num(e.ng)||0;if(e.htLot&&x.ht.indexOf(e.htLot)<0)x.ht.push(e.htLot);});
+  nhLive().forEach(function(e){nhParts(e).forEach(function(p){var x=by[p.lot+"|"+e.team];if(!x)return;x.done+=p.ok;x.ng+=p.ng;if(e.htLot&&x.ht.indexOf(e.htLot)<0)x.ht.push(e.htLot);});});
   return Object.keys(by).map(function(k){var x=by[k];x.left=x.made-x.done-x.ng;return x;}).sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:a.lot<b.lot?-1:1;});
 }
 /* kế hoạch tự gắn vật tư: số làm × định mức BOM, lấy theo phiếu kho xuất cho bộ phận hoàn thành, phiếu cũ trước */
@@ -10377,7 +10377,7 @@ function nhTable(list,act){
   var tot=[0,0,0,0,0,0,0,0];
   var h='<table style="border-collapse:collapse;font-size:12.5px;width:auto;min-width:100%"><thead><tr>'+NH_COLS.map(function(c){return '<th style="border:1px solid #333;padding:3px 5px;background:#eef2f7;text-align:center;white-space:nowrap">'+c+'</th>';}).join("")+(act?'<th style="border:1px solid #333"></th>':'')+'</tr></thead><tbody>'+
     list.map(function(e){var c=nhCells(e);for(var i=0;i<8;i++)tot[i]+=num(c[7+i])||0;
-      return '<tr>'+c.map(function(v,i){var n=i>=7&&i<=14;return '<td style="border:1px solid #333;padding:3px 5px;'+(n?"text-align:right;":i===16||i===19?"min-width:170px;":"white-space:nowrap;text-align:center;")+(i===9&&v>0?"color:#b00020;font-weight:700;":"")+'">'+(i===4&&act?'<a href="#'+esc(lotHash(v))+'">'+esc(v)+'</a>':n?(v?fmtN(v):""):esc(String(v)))+'</td>';}).join("")+
+      return '<tr>'+c.map(function(v,i){var n=i>=7&&i<=14;return '<td style="border:1px solid #333;padding:3px 5px;'+(n?"text-align:right;":i===16||i===19?"min-width:170px;":"white-space:nowrap;text-align:center;")+(i===9&&v>0?"color:#b00020;font-weight:700;":"")+'">'+(i===4&&act?String(v).split(/\s*,\s*/).filter(Boolean).map(function(l){return '<a href="#'+esc(lotHash(l))+'">'+esc(l)+'</a>';}).join(", "):n?(v?fmtN(v):""):esc(String(v)))+'</td>';}).join("")+
         (act?'<td style="border:1px solid #333;padding:3px 5px;white-space:nowrap">'+(myRole==="QL"||myRole==="QLSX"||e.by===((cred&&cred.name)||"")?'<button type="button" class="btn small ghost" data-act="nh-void" data-id="'+esc(e.id)+'">'+(nhArm===e.id?"Bấm lần nữa để hủy":"Hủy dòng")+'</button>':'')+'</td>':'')+'</tr>';}).join("")+
     '<tr><td colspan="7" style="border:1px solid #333;padding:3px 5px;text-align:right;font-weight:700">Cộng</td>'+tot.map(function(v){return '<td style="border:1px solid #333;padding:3px 5px;text-align:right;font-weight:700">'+fmtN(v)+'</td>';}).join("")+'<td style="border:1px solid #333;padding:3px 5px;text-align:center;font-weight:700">'+(tot[0]?Math.round(tot[2]/tot[0]*1000)/10+"%":"")+'</td><td colspan="'+(act?5:4)+'" style="border:1px solid #333"></td></tr></tbody></table>';
   return h;
@@ -10439,7 +10439,7 @@ function nhXlsx(){
   saveFile("nhat-ky-hoan-thanh-"+nhFrom+"_"+nhTo+".xlsx",xlsxBlob(R,{cols:[11,16,13,16,15,15,13,10,10,9,11,11,9,9,9,9,46,14,14,28],name:"Nhat ky hoan thanh",landscape:true}));
 }
 /* thẻ trên trang lot sản xuất */
-function nhLotCard(k){var a=nhLive().filter(function(e){return lotKey(e.prodLot)===k;});if(!a.length)return "";
+function nhLotCard(k){var a=nhLive().filter(function(e){return nhParts(e).some(function(p){return p.lot===k;});});if(!a.length)return "";
   return '<section class="card"><div class="row" style="justify-content:space-between"><h2>Nhật ký hoàn thành của lot này</h2><a class="btn small ghost" href="#nk-hoan-thanh">Mở nhật ký hoàn thành</a></div><div class="scroll">'+nhTable(a.sort(function(x,y){return x.date<y.date?-1:1;}),false)+'</div></section>';}
 var viewLot79=viewLot;
 viewLot=function(){var h=viewLot79();try{nhNeed();h+=nhLotCard(curLot);}catch(e){}return h;};
@@ -10731,8 +10731,8 @@ nhMatOf=function(lot){var n=nhMatOf83(lot);try{var i=lotInfo(lot),p=i&&i.part;if
 nhPlan=function(part,prodLot,qty,team){
   var out={items:[],short:[],none:false,direct:[]},b=bomFor(part,nhMc(prodLot))||bomFor(part,"");if(!b||!(qty>0))return out;
   var rows=b.rows.filter(function(r){return NH_GRP[team].indexOf(r[3])>=0&&num(r[6])>0;});if(!rows.length){out.none=true;return out;}
-  var k=lotKey(prodLot),dc=nhDirectComps(k,part),before=0;nhLive().forEach(function(e){if(lotKey(e.prodLot)===k&&e.team===team)before+=(num(e.ok)||0)+(num(e.ng)||0);});
-  var sl=htSlips().slice().sort(function(a,c){return a.createdAt<c.createdAt?-1:1;}),taken={};
+  var k=lotKey(prodLot),dc=nhDirectComps(k,part),before=0;nhLive().forEach(function(e){if(e.team!==team)return;nhParts(e).forEach(function(p){if(p.lot===k)before+=p.ok+p.ng;});});
+  var sl=htSlips().slice().sort(function(a,c){return a.createdAt<c.createdAt?-1:1;}),taken=arguments[4]||{};
   rows.forEach(function(r){var code=normC(r[4]),dm=num(r[6]),need0=qty*dm,got=0;
     var vc=dc.filter(function(c){return c.grp===r[3]&&normC(c.code)===code&&c.name===(r[5]||"");})[0];
     if(vc){var left=Math.max(0,vc.own+vc.carry-before*dm),use=Math.min(left,need0);if(use>1e-4){var lots=[];vc.ownSrc.concat(vc.src).forEach(function(s){if(s.lotNo&&lots.indexOf(s.lotNo)<0)lots.push(s.lotNo);});out.direct.push({name:r[5]||r[4],lotNo:lots.join(" / "),qty:r2(use),unit:r[7]||""});need0-=use;}}
@@ -10747,6 +10747,138 @@ nhPlan=function(part,prodLot,qty,team){
   return out;
 };
 function nhMatText(e){return (e.direct||[]).map(function(m){return m.name+" lot "+m.lotNo+": "+fmtN(m.qty)+" "+(m.unit||"")+" (kho cấp thẳng cho lot)";}).concat((e.mats||[]).map(function(m){return m.name+" lot "+m.lotNo+": "+fmtN(m.qty)+" "+(m.unit||"");})).join("; ");}
+
+/* ---------- bản .85: một dòng nhật ký hoàn thành gom nhiều lot sản xuất; lot gõ tay chưa có trên app được tự tạo; ghi chú mốc bắt đầu chạy app ---------- */
+var NH_LOT=/^[A-Z]{2}\d{1,3}-[0-9A-Z]{4,8}$/;
+function nhStart(){var v=String(window.APP_START||"");return /^\d{4}-\d\d-\d\d$/.test(v)?v:"2026-11-27";}
+function nhParts(e){return e&&Array.isArray(e.lots)&&e.lots.length?e.lots.map(function(x){return {lot:lotKey(x.lot),ok:num(x.ok)||0,ng:num(x.ng)||0};}):[{lot:lotKey(e&&e.prodLot),ok:num(e&&e.ok)||0,ng:num(e&&e.ng)||0}];}
+function nhParse(s){var out=[],seen={},bad=[];String(s||"").toUpperCase().split(/[,;\n]+/).forEach(function(t){t=t.trim();if(!t)return;var m=/^([^:=\s]+)\s*(?:[:=]\s*([\d.]+))?$/.exec(t.replace(/\s+/g,""));
+    if(!m||!NH_LOT.test(lotKey(m[1]))){bad.push(t);return;}var k=lotKey(m[1]);if(seen[k])return;seen[k]=1;out.push({lot:k,q:m[2]?Math.round(num(m[2].replace(/\./g,""))):null});});
+  return {list:out.slice(0,12),bad:bad};}
+function nhKnown(lot){var k=lotKey(lot);return liveOuts().some(function(o){return !o.timeOnly&&lotKey(o.prodLot)===k;})||lotSlips(k).length>0;}
+/* chia tổng số (đạt + NG) cho từng lot: số ghi kèm ":số" trước, rồi lot đã có trên app theo số còn lại, phần dư dồn vào lot gõ tay (không có thì lot cuối) */
+function nhSplit(list,ok,ng,team){
+  var tot=ok+ng,open={},res=list.map(function(x){return {lot:x.lot,q:x.q,known:nhKnown(x.lot)};}),rem=tot;
+  nhOpenLots().forEach(function(x){if(x.team===team)open[x.lot]=Math.max(0,x.left);});
+  res.forEach(function(x){if(x.q!=null){x.q=Math.max(0,x.q);rem-=x.q;x.fix=true;}});
+  if(rem<0)return {err:"Tổng số ghi kèm từng lot ("+fmtN(tot-rem)+") lớn hơn số đạt + NG ("+fmtN(tot)+")."};
+  res.forEach(function(x){if(x.fix)return;var cap=x.known&&open[x.lot]!=null?open[x.lot]:0,q=Math.min(cap,rem);x.q=q;rem-=q;});
+  if(rem>0){var t=res.filter(function(x){return !x.fix&&!x.known;})[0]||res.filter(function(x){return !x.fix;}).slice(-1)[0]||res[res.length-1];t.q+=rem;rem=0;}
+  var ngLeft=ng;res.forEach(function(x,i){var n=i===res.length-1?ngLeft:Math.min(x.q,Math.round(tot?ng*x.q/tot:0),ngLeft);x.ng=n;ngLeft-=n;x.ok=x.q-n;});
+  if(ngLeft>0||res.some(function(x){return x.ok<0;})){ngLeft=ng;res.forEach(function(x){var n=Math.min(x.q,ngLeft);x.ng=n;x.ok=x.q-n;ngLeft-=n;});}
+  return {lots:res.filter(function(x){return x.q>0;}),zero:res.filter(function(x){return !(x.q>0);}).map(function(x){return x.lot;})};
+}
+function nhOld(lot){var d=vxDate(lot);return !!d&&d<nhStart();}
+function nhPlanAll(part,sp,team){var taken={},all={items:[],short:[],none:false,direct:[]},sm={};
+  sp.lots.forEach(function(x){var p=nhPlan(part,x.lot,x.q,team,taken);if(p.none)all.none=true;p.items.forEach(function(i){i.lot=x.lot;all.items.push(i);});p.direct.forEach(function(d){d.lot=x.lot;all.direct.push(d);});
+    p.short.forEach(function(s){var k=s.name+"|"+s.unit;if(!sm[k]){sm[k]={name:s.name,code:s.code,miss:0,unit:s.unit};all.short.push(sm[k]);}sm[k].miss=r2(sm[k].miss+s.miss);});});
+  return all;}
+function nhFormHtml(){
+  var f=nhForm,P=nhParse(f.prodLot),first=P.list[0]?P.list[0].lot:"",part=f.part,ts=part?nhTeams(part,nhMc(first)):[],okN=Math.round(num(f.ok)||0),ngN=0;NH_NG.forEach(function(x){ngN+=Math.round(num(f.ng[x[0]])||0);});
+  var mm=/^[A-Z]{2}(\d{1,3})-/.exec(first),ht=mm&&/^\d{4}-\d\d-\d\d$/.test(f.date)?"HT"+mm[1]+"-"+f.date.slice(2,4)+f.date.slice(5,7)+f.date.slice(8,10):"";
+  var sp=P.list.length&&okN+ngN>0?nhSplit(P.list,okN,ngN,f.team):null,plan=part&&sp&&sp.lots&&sp.lots.length?nhPlanAll(part,sp,f.team):null,ngs=f.team==="IN"?["IL","IH","KHAC"]:["LP","CP","KHAC"];
+  var cand=nhOpenLots().filter(function(x){return x.left>0&&x.team===f.team&&(!part||samePart(x.part,part))&&!P.list.some(function(y){return y.lot===x.lot;});}).slice(0,part?16:8);
+  var h='<form id="f-nh" class="form" novalidate><div class="grid">'+
+    '<label class="f full">Lot sản xuất * (nhiều lot cách nhau dấu phẩy)<input data-nh="prodLot" id="nh-lot" value="'+esc(f.prodLot)+'" placeholder="AM21-261112, AM21-261113" autocomplete="off" autocapitalize="characters"></label>'+
+    (cand.length?'<div class="full row" style="gap:6px;flex-wrap:wrap"><span class="hint">Thêm lot đang chờ:</span>'+cand.map(function(x){return '<button type="button" class="btn small ghost" data-act="nh-add" data-lot="'+esc(x.lot)+'">+ '+esc(x.lot)+' <span class="hint">'+esc(part?"":x.part+" · ")+'còn '+fmtN(x.left)+'</span></button>';}).join("")+'</div>':'')+
+    '<p class="full hint">Lot chưa có trên app thì cứ gõ tay, app tự tạo lot đó khi lưu. Muốn tự chia số cho từng lot thì ghi kèm sau dấu hai chấm, ví dụ <code>AM21-261112:700, AM21-261113:716</code>.</p>'+
+    '<label class="f">Mã hàng *<input data-nh="part" id="nh-part" value="'+esc(part)+'" placeholder="CG8-795273" autocomplete="off" autocapitalize="characters"></label>'+
+    '<label class="f">Bộ phận<select data-nh="team" id="nh-team">'+Object.keys(NH_TEAM).map(function(t){return '<option value="'+t+'"'+(t===f.team?" selected":"")+'>'+NH_TEAM[t]+(ts.length&&ts.indexOf(t)<0?" (BOM mã này không có)":"")+'</option>';}).join("")+'</select></label>'+
+    '<label class="f">Ngày hoàn thành<input type="date" data-nh="date" id="nh-date" value="'+esc(f.date)+'" max="'+today()+'"></label>'+
+    '<label class="f">Ca<select data-nh="shift">'+Object.keys(NH_CA).map(function(c){return '<option value="'+c+'"'+(c===f.shift?" selected":"")+'>'+NH_CA[c]+'</option>';}).join("")+'</select></label>'+
+    '<label class="f">Thời gian làm<input data-nh="time" value="'+esc(f.time)+'" placeholder="7h30-16h30" maxlength="30"></label>'+
+    '<p class="full hint">Lot hoàn thành: <b>'+esc(ht||"—")+'</b> (HT + số máy của lot sản xuất đầu tiên + ngày hoàn thành). Một lot hoàn thành gom được nhiều lot sản xuất.</p>'+
+    '<label class="f">Đạt (pcs) *<input data-nh="ok" id="nh-ok" inputmode="numeric" value="'+esc(f.ok)+'"></label>'+
+    ngs.map(function(c){var n=NH_NG.filter(function(x){return x[0]===c;})[0][1];return '<label class="f">NG · '+n+' (pcs)<input data-nh="ng-'+c+'" class="nh-ng" inputmode="numeric" value="'+esc(f.ng[c]||"")+'"></label>';}).join("")+
+    '<label class="f">Người làm<input data-nh="staff" value="'+esc(f.staff)+'" maxlength="60"></label><label class="f">Người kiểm<input data-nh="checker" value="'+esc(f.checker)+'" maxlength="60"></label>'+
+    '<label class="f full">Ghi chú<input data-nh="note" value="'+esc(f.note)+'" maxlength="300"></label></div>';
+  if(P.bad.length)h+='<p class="note">Không đọc được lot: <b>'+esc(P.bad.join(", "))+'</b>. Lot phải dạng AM21-261112.</p>';
+  if(P.list.length){var nw=P.list.filter(function(x){return !nhKnown(x.lot);}).map(function(x){return x.lot;}),old=P.list.filter(function(x){return nhOld(x.lot);}).map(function(x){return x.lot;});
+    if(sp&&sp.err)h+='<p class="note">'+esc(sp.err)+'</p>';
+    else if(sp&&sp.lots)h+='<p class="hint"><b>Chia cho từng lot:</b> '+sp.lots.map(function(x){return esc(x.lot)+': <b>'+fmtN(x.q)+'</b>'+(x.ng?' (NG '+fmtN(x.ng)+')':'');}).join(" · ")+(sp.zero.length?' · <span style="color:#b00020">chưa chia được số nào cho '+esc(sp.zero.join(", "))+'</span>':'')+'</p>';
+    if(nw.length)h+='<p class="hint">Lot chưa có trên app, sẽ được tạo khi lưu: <b>'+esc(nw.join(", "))+'</b>. Lot tạo tay không có sản lượng ép và phiếu vật tư, nên chỉ truy xuất được từ khâu hoàn thành trở đi.</p>';
+    if(old.length)h+='<p class="note">Lot sản xuất trước ngày '+esc(nhStart().split("-").reverse().join("/"))+' (ngày bắt đầu chạy app): <b>'+esc(old.join(", "))+'</b>. App không có dữ liệu của các lot này nên không truy xuất ngược về nhựa, vật tư và sản lượng ép được.</p>';}
+  if(plan){h+='<div class="note" style="margin:8px 0"><b>Vật tư app sẽ tự gắn</b> (số từng lot × định mức BOM, lấy phiếu kho xuất cũ trước):';
+    if(plan.direct.length)h+='<br>Kho đã cấp thẳng cho lot sản xuất (tính trước): '+plan.direct.map(function(x){return esc(x.lot)+' · '+esc(x.name)+' · lot '+esc(x.lotNo)+' · <b>'+fmtN(x.qty)+' '+esc(x.unit)+'</b>';}).join('; ')+'.';
+    if(plan.none&&!plan.items.length&&!plan.direct.length&&!plan.short.length)h+='<br>BOM mã này không có vật tư của bộ phận '+esc(NH_TEAM[f.team])+' nên không gắn gì.';
+    else{h+=plan.items.length?'<ul style="margin:4px 0 0;padding-left:18px">'+plan.items.map(function(x){return '<li>'+esc(x.lot)+' ← '+esc(x.name)+' · lot '+esc(x.lotNo)+' · <b>'+fmtKg(x.qty,x.unit)+'</b> · phiếu '+esc(x.slipNo)+'</li>';}).join("")+'</ul>':'';
+      if(plan.short.length)h+='<div style="color:#b00020;margin-top:4px">Kho chưa xuất đủ (hoặc đã gắn hết cho lot khác): '+plan.short.map(function(x){return esc(x.name)+' thiếu '+fmtN(x.miss)+' '+esc(x.unit);}).join("; ")+'. Vẫn lưu được; phần thiếu gắn tay ở trang Vật tư hoàn thành sau khi kho xuất.</div>';}
+    h+='</div>';}
+  return h+'<div class="row"><button type="button" class="btn" data-act="nh-save"'+(nhBusy?" disabled":"")+'>'+(nhBusy?"Đang lưu…":"Lưu nhật ký")+'</button><button type="button" class="btn ghost" data-act="nh-cancel">Thôi</button></div></form>';
+}
+async function nhSave(){
+  nhRead();var f=nhForm,P=nhParse(f.prodLot),part=f.part,ok=Math.round(num(f.ok)||0),ngBy={},ng=0;
+  NH_NG.forEach(function(x){var v=Math.round(num(f.ng[x[0]])||0);if(v>0){ngBy[x[0]]=v;ng+=v;}});
+  if(P.bad.length){toast("Không đọc được lot: "+P.bad.join(", ")+". Lot phải dạng AM21-261112.");return;}
+  if(!P.list.length){toast("Nhập ít nhất một lot sản xuất.");return;}
+  if(!part){toast("Nhập mã hàng.");return;}
+  if(!/^\d{4}-\d\d-\d\d$/.test(f.date)||f.date>today()){toast("Ngày hoàn thành không hợp lệ.");return;}
+  if(ok<0||ok+ng<=0){toast("Nhập số đạt hoặc số NG.");return;}
+  var sp=nhSplit(P.list,ok,ng,f.team);if(sp.err){toast(sp.err);return;}
+  if(sp.zero.length){toast("Chưa chia được số nào cho lot "+sp.zero.join(", ")+". Bỏ lot đó, hoặc ghi số kèm sau dấu hai chấm.");return;}
+  if(!guard())return;
+  var plan=nhPlanAll(part,sp,f.team);
+  nhBusy=true;pending++;writeSeq++;render();
+  try{var r=await api("nhSave",{row:{id:f.id,date:f.date,shift:f.shift,team:f.team,prodLot:sp.lots[0].lot,lots:sp.lots.map(function(x){return {lot:x.lot,ok:x.ok,ng:x.ng};}),part:part,time:f.time,ok:ok,ng:ng,ngBy:ngBy,staff:f.staff,checker:f.checker,note:f.note,direct:plan.direct},plan:plan.items.map(function(x){return {id:x.id,line:x.line,qty:x.qty,lot:x.lot};})});
+    nhRows=(nhRows||[]).filter(function(x){return x.id!==r.row.id;});nhRows.push(r.row);(r.slips||[]).forEach(function(s){if(s&&s.id)slips.set(s.id,s);});nhForm=null;
+    toast("Đã lưu. Lot hoàn thành "+(r.row.htLot||"")+" gom "+sp.lots.length+" lot sản xuất"+((r.row.mats||[]).length?" · đã gắn "+r.row.mats.length+" dòng vật tư":"")+((r.fails||[]).length?" · "+r.fails.length+" dòng vật tư chưa gắn được":"")+".");}
+  catch(e){toast(errMsg(e,"Không lưu được nhật ký."));}
+  finally{nhBusy=false;pending--;}
+  render();
+}
+document.addEventListener("click",function(e){var t=e.target.closest&&e.target.closest("[data-act]");if(!t||t.dataset.act!=="nh-add"||!nhForm)return;nhRead();var cur=nhForm.prodLot.trim().replace(/[,;\s]+$/,"");nhForm.prodLot=(cur?cur+", ":"")+t.dataset.lot;
+  if(!nhForm.part){var i=lotInfo(t.dataset.lot);if(i&&i.part)nhForm.part=i.part;}render();});
+/* trang lot của lot tạo tay (chưa có phiếu, chưa có sản lượng): vẫn mở được, có ghi chú */
+var viewLot84=viewLot;
+viewLot=function(){var h=viewLot84();try{var k=curLot,has=nhLive().some(function(e){return nhParts(e).some(function(p){return p.lot===k;});});
+    if(has&&h.indexOf("Chưa có dữ liệu cho lot")>=0)h=h.replace(/<section class="card"><h2>Chưa có dữ liệu cho lot[\s\S]*?<\/section>/,'<section class="card"><div class="hint">Lot sản xuất · tạo từ nhật ký hoàn thành</div><div class="lot">'+esc(k)+'</div><p class="hint">Lot này được gõ tay ở nhật ký hoàn thành. App chưa có sản lượng ép và phiếu xuất vật tư của lot nên chỉ truy xuất được từ khâu hoàn thành trở đi.</p>'+(nhOld(k)?'<p class="note">Lot sản xuất trước ngày '+esc(nhStart().split("-").reverse().join("/"))+', là ngày bắt đầu chạy app, nên không truy xuất ngược được.</p>':'')+'</section>');
+    else if(nhOld(k)&&h.indexOf('id="lot-old"')<0)h+='<section class="card" id="lot-old"><p class="note" style="margin:0">Lot sản xuất trước ngày '+esc(nhStart().split("-").reverse().join("/"))+', là ngày bắt đầu chạy app. Dữ liệu trước ngày này có thể thiếu nên truy xuất không đầy đủ.</p></section>';}catch(e){}return h;};
+/* truy xuất: lot tạo tay cũng có trong danh sách lot */
+var txIndex84=txIndex;
+txIndex=function(){var L=txIndex84();try{nhLive().forEach(function(e){nhParts(e).forEach(function(p){if(!p.lot||L[p.lot])return;var d=vxDate(p.lot);
+    L[p.lot]={k:p.lot,machine:nhMc(p.lot),date:d||e.date,parts:{},sPart:e.part||"",ok:0,ng:0,hasOut:false,slips:[],mats:[],ht:[],ship:[],noMat:false,noOut:true,noHT:true,noShip:true,manual:true};});});}catch(e){}return L;};
+document.addEventListener("change",function(e){var t=e.target;if(!t||t.id!=="nh-lot"||!nhForm)return;nhRead();var P=nhParse(nhForm.prodLot);if(!P.list.length)return;
+  for(var j=0;j<P.list.length;j++){var i=lotInfo(P.list[j].lot);if(i&&i.part){if(!nhForm.part)nhForm.part=i.part;var ts=nhTeams(nhForm.part,nhMc(P.list[j].lot));if(ts.length&&ts.indexOf(nhForm.team)<0)nhForm.team=ts[0];break;}}
+  setTimeout(render,0);});
+/* giữ con trỏ ở ô đang nhập khi form nhật ký hoàn thành vẽ lại */
+var nhFocusKey="";
+document.addEventListener("focusin",function(e){var t=e.target;if(t&&t.closest&&t.closest("#f-nh")&&t.dataset&&t.dataset.nh)nhFocusKey=t.dataset.nh;});
+document.addEventListener("change",function(e){var t=e.target;if(!t||!t.closest||!t.closest("#f-nh"))return;var from=t.dataset?t.dataset.nh:"";
+  setTimeout(function(){if(!nhForm||!nhFocusKey||nhFocusKey===from)return;var el=document.querySelector('#f-nh [data-nh="'+nhFocusKey+'"]');if(el&&document.activeElement!==el){try{el.focus();}catch(er){}}},40);});
+
+/* ---------- bản .86: nhập nhật ký hoàn thành từ file .json (dựng từ phiếu giấy của bộ phận đóng gói) ---------- */
+var nhImp={rows:null,name:"",msg:"",busy:false,all:false,done:0};
+function nhImpCan(){return myRole==="QL"||myRole==="QLSX";}
+function nhImpRead(file){
+  var rd=new FileReader();rd.onload=function(){try{var d=JSON.parse(String(rd.result||""));if(!d||d.kind!=="nh-import"||!Array.isArray(d.rows))throw new Error("File này không phải file nhật ký hoàn thành (kind = nh-import).");
+      nhImp.rows=d.rows.filter(function(r){return r&&/^[0-9a-z]{6}$/.test(String(r.id||""))&&/^\d{4}-\d\d-\d\d$/.test(String(r.date||""))&&r.part&&Array.isArray(r.lots)&&r.lots.length;}).slice(0,400);nhImp.name=file.name;nhImp.msg=nhImp.rows.length?"":"File không có dòng hợp lệ.";nhImp.done=0;}
+    catch(e){nhImp.rows=null;nhImp.msg=e.message||"Không đọc được file.";}render();};
+  rd.onerror=function(){nhImp.msg="Không đọc được file.";render();};rd.readAsText(file);
+}
+function nhImpHtml(){
+  if(!nhImpCan())return "";var R=nhImp.rows,have={};(nhRows||[]).forEach(function(e){have[e.id]=e;});
+  var h='<details style="margin-top:10px"'+(R||nhImp.msg?" open":"")+'><summary style="cursor:pointer;font-weight:600">Nhập nhật ký hoàn thành từ file (.json)</summary><p class="hint">Dùng cho file Claude dựng từ phiếu giấy của bộ phận đóng gói. Nhập lại cùng file thì dòng cũ được ghi đè, không bị trùng. Dòng nhập từ file không tự gắn vật tư.</p><label class="f" style="max-width:420px">File .json<input type="file" id="nh-imp-file" accept=".json,application/json"></label>'+(nhImp.msg?'<p class="note">'+esc(nhImp.msg)+'</p>':'');
+  if(R&&R.length){var take=R.filter(function(r){return nhImp.all||!r.skip;});
+    h+='<p>File <b>'+esc(nhImp.name)+'</b>: '+R.length+' dòng · sẽ nhập <b>'+take.length+'</b> dòng'+(R.some(function(r){return r.skip;})?' · <label style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" id="nh-imp-all" style="width:auto"'+(nhImp.all?" checked":"")+'> nhập cả dòng đang chờ xác nhận</label>':'')+'</p>'+
+      '<div class="scroll" style="max-height:420px"><table><thead><tr><th>Ngày</th><th>Mã hàng</th><th>Bộ phận</th><th class="n">Số (pcs)</th><th>Lot sản xuất · số</th><th>Trên app</th><th>Ghi chú</th></tr></thead><tbody>'+
+      R.map(function(r){var o=have[r.id];return '<tr'+(r.skip&&!nhImp.all?' style="opacity:.55"':'')+'><td>'+esc(r.date.split("-").reverse().join("/"))+'</td><td><b>'+esc(r.part)+'</b></td><td>'+esc(NH_TEAM[r.team]||r.team)+'</td><td class="n">'+fmtN(num(r.ok)+num(r.ng))+'</td><td>'+r.lots.map(function(a){return esc(a.lot)+': '+fmtN(num(a.ok)+num(a.ng));}).join("<br>")+'</td><td>'+(r.skip&&!nhImp.all?'<span class="pill">Không nhập</span>':o&&!o.void?(o.imp?'<span class="pill warn">Ghi đè</span>':'<span class="pill crit">Trùng dòng ghi tay, bỏ qua</span>'):'<span class="pill ok">Mới</span>')+'</td><td style="min-width:220px">'+esc(r.flag||"")+'</td></tr>';}).join("")+'</tbody></table></div>'+
+      '<div class="row" style="margin-top:8px"><button type="button" class="btn" data-act="nh-imp-run"'+(nhImp.busy||!take.length?" disabled":"")+'>'+(nhImp.busy?"Đang nhập "+nhImp.done+"/"+take.length+"…":"Nhập "+take.length+" dòng lên hệ thống")+'</button><button type="button" class="btn ghost" data-act="nh-imp-x">Bỏ file</button></div>';}
+  return h+'</details>';
+}
+async function nhImpRun(){
+  if(nhImp.busy||!nhImp.rows||!guard())return;var take=nhImp.rows.filter(function(r){return nhImp.all||!r.skip;}),ok=0,skip=0;nhImp.busy=true;nhImp.done=0;pending++;writeSeq++;render();
+  try{for(var i=0;i<take.length;i+=25){var r=await api("nhImport",{rows:take.slice(i,i+25)});(r.rows||[]).forEach(function(x){nhRows=(nhRows||[]).filter(function(y){return y.id!==x.id;});nhRows.push(x);});ok+=(r.rows||[]).length;skip+=r.skip||0;nhImp.done=Math.min(take.length,i+25);render();}
+    nhImp.msg="Đã nhập "+ok+" dòng"+(skip?", bỏ qua "+skip+" dòng trùng dòng ghi tay":"")+".";nhImp.rows=null;var f=nhImp.rows;if(take.length){var ds=take.map(function(x){return x.date;}).sort();nhFrom=ds[0]<nhFrom?ds[0]:nhFrom;}}
+  catch(e){nhImp.msg=errMsg(e,"Nhập dở dang: đã xong "+ok+" dòng. Bấm nhập lại, dòng đã có sẽ được ghi đè.");}
+  finally{nhImp.busy=false;pending--;}
+  render();
+}
+var viewNh85=viewNh;
+viewNh=function(){var h=viewNh85();if(!nhImpCan())return h;var i=h.indexOf('</section>');return i>=0?h.slice(0,i)+nhImpHtml()+h.slice(i):h;};
+function nhMatText(e){var a=(e.direct||[]).map(function(m){return m.name+" lot "+m.lotNo+": "+fmtN(m.qty)+" "+(m.unit||"")+" (kho cấp thẳng cho lot)";}).concat((e.mats||[]).map(function(m){return m.name+" lot "+m.lotNo+": "+fmtN(m.qty)+" "+(m.unit||"");}));
+  if(e.slipMats&&e.slipMats.length)a.push("Theo phiếu giấy: "+e.slipMats.map(function(m){return m.code+" "+fmtN(m.qty);}).join(", ")+" (chưa có lot vật tư)");return a.join("; ");}
+document.addEventListener("change",function(e){var t=e.target;if(!t)return;if(t.id==="nh-imp-file"&&t.files&&t.files[0])nhImpRead(t.files[0]);else if(t.id==="nh-imp-all"){nhImp.all=!!t.checked;render();}});
+document.addEventListener("click",function(e){var t=e.target.closest&&e.target.closest("[data-act]");if(!t)return;if(t.dataset.act==="nh-imp-run")nhImpRun();else if(t.dataset.act==="nh-imp-x"){nhImp.rows=null;nhImp.msg="";render();}});
 
 function render(){
   if(needLogin){renderBanner();$("#view").innerHTML=view==="home"?viewHome(true):viewLogin();return;}
