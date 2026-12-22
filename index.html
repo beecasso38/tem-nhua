@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-+XuzzrxZwGJV1TeMsHII8kQMq5YLNXnXaOTQFQlfNg4=' 'sha256-a0T6JBBdtIeCmKi5Gv9v7YywWYEP/fQKAG9DTfeCuMM=' 'sha256-AylZl5iR/17su1SYFkS+/OD3nSlAWszD9U4WDEejJPk='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-+XuzzrxZwGJV1TeMsHII8kQMq5YLNXnXaOTQFQlfNg4=' 'sha256-a0T6JBBdtIeCmKi5Gv9v7YywWYEP/fQKAG9DTfeCuMM=' 'sha256-cPWggZPtONlpZtkyssJk9vEmNYB3kbn43DqqBxQf2zA='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ANMY N2P Warehouse Management System</title>
@@ -3676,7 +3676,7 @@ try{var sh0=parseFloat(localStorage.getItem("n2p-shift")||window.SHIFT_HOURS||8)
 function lotKey(v){return String(v||"").trim().toUpperCase().replace(/\s+/g,"");}
 function lotHash(p){return "lsx-"+encodeURIComponent(lotKey(p));}
 function lotSlips(k){var jl={};jobs.forEach(function(j){if(j.status!=="CANCEL"&&lotKey(j.prodLot)===k)jl[j.id]=1;});return Array.from(slips.values()).filter(function(s){return lotKey(s.prodLot)===k||(s.job&&jl[s.job]);}).sort(function(a,b){return a.createdAt<b.createdAt?-1:1;});}
-var CLIENT_VER="2026-12-23.113",srvVer=null,moldWarn="";
+var CLIENT_VER="2026-12-23.114",srvVer=null,moldWarn="";
 function sheetWarn(){return moldWarn?'<section class="card" style="border-color:var(--crit)"><h2>Sheet Khuôn đang lệch cột</h2><p>'+esc(moldWarn)+'</p><p class="hint">Danh sách khuôn tạm thời trống cho tới khi sửa xong. Dữ liệu trong sheet không bị xóa.</p></section>':"";}
 function verWarn(){
   if(memMode||srvVer===null||["QL","KT","QLSX","KH"].indexOf(myRole)<0)return "";
@@ -12314,6 +12314,165 @@ document.addEventListener("click",function(e){var t=e.target.closest&&e.target.c
   if(t.dataset.act==="vb-scan"){fifoMemo=null;vb.plan=null;vb.arm=false;vb.res="";render();}
   else if(t.dataset.act==="vb-run"){vbRun().catch(function(er){vb.busy=false;toast(errMsg(er,"Không ghi được."));render();});}
 });
+
+/* ---------- bản .114: quyển nhật ký sản xuất và truy xuất lot, mỗi trang A4 là một ngày 24 giờ (ca ngày + ca đêm) của một mã trên một máy ---------- */
+var nkq={part:"",from:"",to:""};
+var NKQ_CSS='.nkq{width:210mm;height:296mm;box-sizing:border-box;padding:7mm 6.5mm 5mm 14mm;font:7.7pt/1.34 Arial,Helvetica,sans-serif;color:#12305B;display:flex;flex-direction:column;break-after:page;page-break-after:always;overflow:hidden;position:relative;background:#fff}'+
+'.nkq *{box-sizing:border-box}.nkq .hd{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:.8mm solid #12305B;padding-bottom:1.5mm}.nkq .co{font-size:7pt;font-weight:700;color:#1F5FBF}.nkq .tt{font-size:14.5pt;line-height:1.2;font-weight:800}.nkq .sub{font-size:7.2pt;color:#5A6B85}'+
+'.nkq .dl{font-size:6.5pt;color:#5A6B85;text-align:right}.nkq .dd{font-size:15pt;line-height:1.2;font-weight:800;color:#1F5FBF;text-align:right}'+
+'.nkq .inf{display:flex;border-left:.2mm solid #9AA9BF}.nkq .inf>div{flex:1 1 0;min-width:0;padding:1mm 1.8mm;border-right:.2mm solid #9AA9BF;border-bottom:.2mm solid #9AA9BF}.nkq .inf small{display:block;font-size:6pt;color:#5A6B85}.nkq .inf b{display:block;font-size:8.3pt;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'+
+'.nkq .tb{border:.3mm solid #12305B;border-bottom:none;margin-top:2mm;display:flex;flex-direction:column}.nkq .r{display:flex;border-bottom:.2mm solid #9AA9BF}.nkq .r>div{padding:.8mm 1.6mm;border-right:.2mm solid #9AA9BF;min-width:0;overflow-wrap:anywhere}.nkq .r>div:last-child{border-right:none}'+
+'.nkq .c0{width:40mm;flex:none;font-weight:700;background:#F7F9FC}.nkq .c1{width:51mm;flex:none}.nkq .c2{flex:1 1 0;font-weight:700;background:#FAFBFD}.nkq .hr{background:#EEF3FA;font-weight:800}.nkq .hr .c1{color:#1F5FBF}.nkq .bd .c1{font-weight:700}'+
+'.nkq .sec{color:#fff;padding:.7mm 1.6mm;font-size:7.8pt;font-weight:800;border-bottom:.2mm solid #9AA9BF;-webkit-print-color-adjust:exact;print-color-adjust:exact}.nkq .sec i{font-style:normal;font-weight:400;font-size:6.5pt;opacity:.85;margin-left:2mm}'+
+'.nkq .ng>div{flex:1 1 0;text-align:center;padding:.8mm .4mm}.nkq .ng>.c0{flex:none;text-align:left;padding:.8mm 1.6mm}.nkq .ngh>div{font-size:6pt;font-weight:700;background:#F7F9FC}.nkq .ngh>.c0{font-size:7.7pt}'+
+'.nkq .sg{display:flex;gap:2mm;margin-top:2mm}.nkq .sg>div{flex:1 1 0;border:.2mm solid #9AA9BF;height:11.5mm;padding:1mm 1.8mm;display:flex;flex-direction:column;justify-content:space-between;font-size:6.8pt;font-weight:700}.nkq .sg small{font-size:6pt;font-weight:400;color:#5A6B85}'+
+'.nkq .ft{margin-top:auto;padding-top:1.5mm;display:flex;justify-content:space-between;font-size:6pt;color:#5A6B85}.nkq .ft b{color:#12305B}.nkq .hole{position:absolute;left:4mm;width:4mm;height:4mm;border-radius:50%;border:.2mm dashed #9AA9BF}.nkq .bad{color:#b42318;font-weight:700}'+
+'.nkq,.nkq .hr,.nkq .c0,.nkq .c2,.nkq .ngh>div{-webkit-print-color-adjust:exact;print-color-adjust:exact}#printbox .nkq th{text-transform:none}';
+function nkqScrapMax(part){var c=window.MAU_HU_CHO_PHEP;if(c==null)return null;if(typeof c==="number")return c>=0?c:null;if(typeof c==="object"){var ks=partBoth(part).map(normC),hit=null;Object.keys(c).forEach(function(k){if(ks.indexOf(normC(k))>=0)hit=Number(c[k]);});if(hit==null&&c["*"]!=null)hit=Number(c["*"]);return isFinite(hit)&&hit>=0?hit:null;}return null;}
+/* giờ ghi → thuộc ca nào của ngày nào: 07:30–19:30 là ca ngày; sau 19:30 và trước 07:30 sáng hôm sau là ca đêm của ngày bắt đầu ca */
+function nkqSlot(iso){var d=new Date(iso);if(isNaN(d))return null;var m=d.getHours()*60+d.getMinutes(),day=dstr(d);if(m>=450&&m<1170)return {date:day,sh:0};if(m>=1170)return {date:day,sh:1};return {date:nhAddDay(day,-1),sh:1};}
+function nkqHm(iso){var d=new Date(iso);return isNaN(d)?"":p2(d.getHours())+":"+p2(d.getMinutes());}
+function nkqParts(){var seen={},a=[];liveOuts().forEach(function(o){if(o.timeOnly||o.part==="GIO-MAY"||!o.part)return;var b=btpOf(o.part);if(!seen[b]){seen[b]=1;a.push(b);}});return a.sort();}
+function nkqPages(part,from,to){
+  var G={},bp=btpOf(part);
+  var add=function(o,tech){if(o.timeOnly||o.part==="GIO-MAY"||!o.date||o.date<from||o.date>to||!samePart(btpOf(o.part),bp))return;
+    var mc=String(parseInt(o.machine,10)||o.machine),k=o.date+"|"+("000"+mc).slice(-3),g=G[k]||(G[k]={date:o.date,mc:mc,part:bp,sh:[{outs:[],techs:[]},{outs:[],techs:[]}]});
+    g.sh[isNight(o.shift,o.gfrom)?1:0][tech?"techs":"outs"].push(o);};
+  liveOuts().forEach(function(o){add(o,false);});liveTechs().forEach(function(o){add(o,true);});
+  return Object.keys(G).sort().map(function(k){return G[k];});
+}
+function nkqPage(g,no,book,uses){
+  var E=function(v){return esc(String(v==null?"":v)).replace(/\n/g,"<br>");},dash="—",J=function(a){return a.length?a.join("\n"):dash;};
+  var bom=bomFor(g.part,g.mc)||bomFor(g.part,""),comps=bom?bomComps(bom):[],res=comps.filter(function(c){return c.grp==="NHUA";})[0]||null,mats=comps.filter(function(c){return c.grp!=="NHUA";});
+  var tp=tpOf(g.part),std=null,dry=null,rule=null,scrapMax=nkqScrapMax(g.part);
+  try{std=condStd(g.part,g.mc);}catch(e){}try{if(res)dry=dryStd(res.code,res.name);}catch(e){}try{if(res)rule=regrindRule(res.code,res.name,partBoth(g.part));}catch(e){}
+  var mold="";try{var ms=moldsOfPart(g.part);if(ms.length)mold=ms[0].toolId||ms[0].partNo||"";}catch(e){}
+  var S=g.sh.map(function(s,si){
+    var lotsA=[],addLot=function(v){var k=lotKey(v);if(k&&lotsA.indexOf(k)<0)lotsA.push(k);};
+    s.outs.sort(function(a,b){return a.at<b.at?-1:1;}).forEach(function(o){addLot(o.prodLot);});s.techs.forEach(function(o){addLot(o.prodLot);});
+    var x={lots:lotsA,ok:0,ng:0,ngBy:{},boxes:0,odd:0,per:{},staff:[],pg:[0,0,0,0],scrap:0,tby:[],notes:[],at:{}};
+    s.outs.forEach(function(o){x.ok+=o.ok||0;x.ng+=o.ng||0;x.boxes+=o.boxes||0;x.odd+=o.odd||0;if(o.per)x.per[o.per]=1;NG.forEach(function(r){if(o.ngBy&&o.ngBy[r[0]])x.ngBy[r[0]]=(x.ngBy[r[0]]||0)+o.ngBy[r[0]];});
+      var n=o.staff||o.by;if(n&&x.staff.indexOf(n)<0)x.staff.push(n);x.at[lotKey(o.prodLot)+"|"+o.at]=1;if(o.status==="NG"&&o.note)x.notes.push(o.note);if(o.ngNote)x.notes.push("NG: "+o.ngNote);});
+    s.techs.forEach(function(t){(t.purge||[]).forEach(function(v,i){x.pg[i]+=v||0;});x.scrap+=t.scrap||0;if(t.by&&x.tby.indexOf(t.by)<0)x.tby.push(t.by);x.at[lotKey(t.prodLot)+"|"+t.at]=1;if(t.note)x.notes.push(t.note);});
+    var inSlot=function(r){if(String(parseInt(r.machine,10)||r.machine)!==g.mc)return false;var sl=nkqSlot(r.at);if(!sl||sl.date!==g.date||sl.sh!==si)return false;return r.prodLot?lotsA.indexOf(lotKey(r.prodLot))>=0:samePart(btpOf(r.part),g.part);};
+    x.conds=Array.from(conds.values()).filter(inSlot).sort(function(a,b){return a.at<b.at?-1:1;});
+    x.hops=Array.from(hops.values()).filter(inSlot).sort(function(a,b){return a.at<b.at?-1:1;});
+    x.first=[].concat(s.techs.map(function(t){return t.at;}),x.conds.map(function(c){return c.at;}),s.outs.map(function(o){return o.at;})).sort()[0]||"";
+    x.has=s.outs.length+s.techs.length>0;
+    /* vật tư đã dùng theo FIFO, tách theo ca bằng thời điểm nhập sản lượng */
+    x.use={};uses.forEach(function(u){if(!x.at[u.lot+"|"+u.t]||u.id.indexOf(g.mc+"|")!==0)return;var key=u.id.slice(g.mc.length+1),l=u.r.s.lines[u.r.i]||{},b=l.bagId?bags.get(l.bagId):null,kind=b?b.kind:(l.cls==="VT"?"MAT":l.cls==="T"?"TR":l.cls==="TC"?"XP":"ZIN");
+      var a=x.use[key]||(x.use[key]={}),e=a[u.r.lotNo+"|"+kind]||(a[u.r.lotNo+"|"+kind]={lot:u.r.lotNo||"(không lot)",kind:kind,q:0,unit:u.r.unit,sup:b&&b.baseLot&&b.baseLot!==b.lotNo?b.baseLot:""});e.q+=u.q;});
+    return x;});
+  var useOf=function(x,c,kinds){var a=x.use[lsKey(c)]||{},out=[];Object.keys(a).forEach(function(k){var e=a[k];if(kinds&&kinds.indexOf(e.kind)<0)return;if(e.q>(e.unit==="pcs"?0.5:0.05))out.push(e);});return out;};
+  var useTxt=function(x,c,kinds){if(!x.has)return "";var a=useOf(x,c,kinds);if(a.length)return a.map(function(e){return e.lot+" · "+lsQty(e.q,e.unit);}).join("\n");
+    /* ngoài 30 ngày tính FIFO, hoặc chưa có phiếu: lấy số lot trên phiếu xuất của lot sản xuất */
+    var ls=[];x.lots.forEach(function(k){lotSlips(k).forEach(function(s){if(s.dept==="HT")return;(s.lines||[]).forEach(function(l){var fk=null;try{fk=fifoLineKey(s,l,g.mc);}catch(e){}if(!fk||fk.key!==lsKey(c))return;var b=l.bagId?bags.get(l.bagId):null,kind=b?b.kind:(l.cls==="VT"?"MAT":l.cls==="T"?"TR":l.cls==="TC"?"XP":"ZIN");if(kinds&&kinds.indexOf(kind)<0)return;if(l.lotNo&&ls.indexOf(l.lotNo)<0)ls.push(l.lotNo);});});});
+    return ls.length?ls.join("\n"):(kinds&&kinds[0]!=="ZIN"&&kinds[0]!=="MAT"?"Không dùng":dash);};
+  var sumUse=function(c,kinds){var t=0,u="";S.forEach(function(x){useOf(x,c,kinds).forEach(function(e){t+=e.q;u=e.unit;});});return t>0?lsQty(t,u):"";};
+  var both=function(f){return [S[0].has?f(S[0],0):"",S[1].has?f(S[1],1):""];};
+  var rows=[],R=function(label,a,tot,cls){rows.push('<div class="r'+(cls?" "+cls:"")+'"><div class="c0">'+E(label)+'</div><div class="c1">'+a[0]+'</div><div class="c1">'+a[1]+'</div><div class="c2">'+(tot||"")+'</div></div>');},
+    T=function(f){return both(function(x,i){return E(f(x,i));});},SEC=function(n,vi,ko,col){rows.push('<div class="sec" style="background:'+col+'">'+n+'. '+esc(vi)+'<i>'+esc(ko)+'</i></div>');};
+  var allLots=[];S.forEach(function(x){x.lots.forEach(function(k){if(allLots.indexOf(k)<0)allLots.push(k);});});
+  var okBad=function(bad){return bad==null?"":bad?' · <span class="bad">Lệch</span>':" · Đạt";};
+  var condLine=function(x,key,unit){return x.conds.filter(function(c){return c.vals&&c.vals[key]!=null;}).map(function(c){var bad=null;try{bad=condDiff(std,key,c.vals[key]);}catch(e){}return esc(nkqHm(c.at)+" · "+fmtN(c.vals[key])+" "+unit)+okBad(bad);}).join("<br>")||dash;};
+  var condTot=function(key){var any=false,bad=false;S.forEach(function(x){x.conds.forEach(function(c){if(!c.vals||c.vals[key]==null)return;var d=null;try{d=condDiff(std,key,c.vals[key]);}catch(e){}if(d==null)return;any=true;if(d)bad=true;});});return any?(bad?'<span class="bad">Lệch</span>':"Đạt"):"";};
+  var stdOf=function(key,unit){var v=std?numOr(std[key]):null;if(v==null)return "";var tol=numOr(std.tol)!=null?numOr(std.tol):10;return "\n(chuẩn "+fmtN(v)+" "+unit+" ± "+tol+"%)";};
+  SEC(1,"THIẾT LẬP LOT SẢN XUẤT","Lot 설정","#12305B");
+  R("Lot sản xuất · 생산 Lot",T(function(x){return J(x.lots);}),allLots.length+" lot","bd");
+  var inSh=function(iso,i){var sl=nkqSlot(iso);return !!sl&&sl.date===g.date&&sl.sh===i;};   /* số nhập muộn thì không in giờ nhập, tránh hiểu nhầm là giờ làm */
+  R("Người thiết lập · giờ bắt đầu",T(function(x,i){return (x.tby.join(", ")||dash)+(x.first&&inSh(x.first,i)?" · "+nkqHm(x.first):"");}));
+  R("Công nhân đứng máy",T(function(x){return x.staff.join(" · ")||dash;}));
+  R("Kế hoạch xác nhận · PO",T(function(x){return J(x.lots.map(function(k){var l=lots.get(k)||{};return l.kh?"Đã xác nhận"+(l.kh.po?" · PO "+l.kh.po:""):"Chưa xác nhận";}).filter(function(v,i,a){return a.indexOf(v)===i;}));}));
+  SEC(2,"ĐIỀU KIỆN BAN ĐẦU: MẪU HƯ, PURGING, NHIỆT ĐỘ","초기 조건: 초품 불량 · 퍼징 · 온도","#12305B");
+  var scTot=S[0].scrap+S[1].scrap;
+  R("Mẫu hư chỉnh máy"+(scrapMax!=null?"\n(cho phép ≤ "+fmtN(scrapMax)+" pcs mỗi ca)":""),both(function(x){return esc(fmtN(x.scrap)+" pcs")+(scrapMax!=null?(x.scrap>scrapMax?' · <span class="bad">Vượt</span>':" · Đạt"):"");}),S[0].has||S[1].has?fmtN(scTot)+" pcs":"");
+  R("Purging theo lý do 1 / 2 / 3 / 4 (g)",T(function(x){return x.pg.map(function(v){return v?fmtN(v):dash;}).join(" / ");}));
+  var pgT=function(x){return x.pg.reduce(function(a,b){return a+b;},0)/1000;};
+  R("Tổng purging (kg)",T(function(x){return fmtN(pgT(x));}),S[0].has||S[1].has?fmtN(pgT(S[0])+pgT(S[1]))+" kg":"","bd");
+  R("Nhiệt độ khuôn"+stdOf("tmold","°C"),both(function(x){return condLine(x,"tmold","°C");}),condTot("tmold"));
+  R("Nhiệt độ xi lanh"+stdOf("tcyl","°C"),both(function(x){return condLine(x,"tcyl","°C");}),condTot("tcyl"));
+  var dryTxt="";try{if(dry)dryTxt=dryStdText(dry);}catch(e){}
+  var hv={OK:" · Đạt",LECH:' · <span class="bad">Lệch</span>',CHUA:""};
+  R("Sấy nhựa: nhiệt độ · số giờ"+(dryTxt?"\n(chuẩn "+dryTxt+")":""),both(function(x){return x.hops.map(function(h){return esc(fmtN(h.temp)+" °C · "+fmtN(h.hours)+" giờ")+(hv[h.verdict]||"");}).filter(function(v,i,a){return a.indexOf(v)===i;}).join("<br>")||dash;}),
+    (function(){var any=false,bad=false;S.forEach(function(x){x.hops.forEach(function(h){if(h.verdict==="OK")any=true;if(h.verdict==="LECH"){any=true;bad=true;}});});return any?(bad?'<span class="bad">Lệch</span>':"Đạt"):"";})());
+  R("Cycle thực tế"+(bom&&bom.cycle?" (chuẩn "+fmtN(bom.cycle)+" s)":""),both(function(x){return condLine(x,"cycle","s");}));
+  SEC(3,"LOT NGUYÊN LIỆU","원재료 Lot","#1F5FBF");
+  if(res){
+    R("Nhựa zin: số lot · kg",T(function(x){return useTxt(x,res,["ZIN"]);}),sumUse(res,["ZIN"]));
+    R("Lot nhà cung cấp (bao gốc)",T(function(x){var a=[];useOf(x,res,["ZIN"]).forEach(function(e){if(e.sup&&a.indexOf(e.sup)<0)a.push(e.sup);});return a.join(" · ")||dash;}));
+    R("Nhựa xay / trộn: số lot · kg",T(function(x){return useTxt(x,res,["XP","TR"]);}),sumUse(res,["XP","TR"]));
+  }else R("Nhựa",[dash,dash],"Mã chưa có BOM");
+  var nHop=S[0].hops.length+S[1].hops.length;
+  R("Giờ đổ nhựa vào phễu · người đổ",T(function(x){return J(x.hops.map(function(h){return nkqHm(h.at)+" · "+(h.by||"")+(h.lotNo?" · "+h.lotNo:"");}));}),nHop?nHop+" lần":"");
+  SEC(4,"LOT VẬT TƯ","부자재 Lot","#1F5FBF");
+  if(!mats.length)R("Vật tư",[S[0].has?"Không có vật tư theo BOM":"",S[1].has?"Không có vật tư theo BOM":""],"");
+  mats.slice(0,6).forEach(function(c){R(((c.name&&c.name!==c.code?c.name+" ":"")+(c.code||"")).trim(),T(function(x){return useTxt(x,c,["MAT"]);}),sumUse(c,["MAT"]));});
+  if(mats.length>6)R("Vật tư khác",T(function(){return mats.slice(6).map(function(c){return c.code||c.name;}).join(", ");}),"");
+  SEC(5,"SỐ LƯỢNG SẢN XUẤT","생산 수량","#197A43");
+  var tOk=S[0].ok+S[1].ok,tNg=S[0].ng+S[1].ng,pct=function(ok,ng){return ok+ng>0?fmtN(Math.round(ng/(ok+ng)*1000)/10)+"%":"0%";};
+  R("Tổng ép (pcs)",T(function(x){return fmtN(x.ok+x.ng);}),fmtN(tOk+tNg),"bd");
+  R("Đạt · NG · tỷ lệ NG",T(function(x){return fmtN(x.ok)+" · "+fmtN(x.ng)+" · "+pct(x.ok,x.ng);}),fmtN(tOk)+" · "+fmtN(tNg)+" · "+pct(tOk,tNg));
+  var ngRow=function(label,f,tot,cls){rows.push('<div class="r ng'+(cls?" "+cls:"")+'"><div class="c0">'+esc(label)+'</div>'+NG.map(function(r){return '<div>'+f(r)+'</div>';}).join("")+'<div>'+tot+'</div></div>');};
+  ngRow("NG theo lỗi (pcs) · 불량 유형",function(r){return esc(r[1]==="D.dầu"?"Dính dầu":r[1]);},"Tổng NG","ngh");
+  ngRow("Ca ngày",function(r){return S[0].ngBy[r[0]]?fmtN(S[0].ngBy[r[0]]):"";},S[0].has?fmtN(S[0].ng):"");
+  ngRow("Ca đêm",function(r){return S[1].ngBy[r[0]]?fmtN(S[1].ngBy[r[0]]):"";},S[1].has?fmtN(S[1].ng):"");
+  ngRow("Cả ngày (24 giờ)",function(r){var v=(S[0].ngBy[r[0]]||0)+(S[1].ngBy[r[0]]||0);return v?"<b>"+fmtN(v)+"</b>":"";},"<b>"+fmtN(tNg)+"</b>");
+  var boxT=function(x){var ps=Object.keys(x.per);return x.boxes?fmtN(x.boxes)+" thùng"+(ps.length===1?" × "+ps[0]:"")+(x.odd?" + lẻ "+fmtN(x.odd):""):(x.odd?"lẻ "+fmtN(x.odd):dash);};
+  R("Số thùng · pcs mỗi thùng",T(boxT),(S[0].boxes+S[1].boxes)?fmtN(S[0].boxes+S[1].boxes)+" thùng"+((S[0].odd+S[1].odd)?" + lẻ "+fmtN(S[0].odd+S[1].odd):""):"");
+  var cum=function(x){return J(x.lots.map(function(k){var last=g.sh[S.indexOf(x)].outs.filter(function(o){return lotKey(o.prodLot)===k;}).map(function(o){return o.at;}).sort().pop(),t=0;if(!last)return "";
+    liveOuts().forEach(function(o){if(!o.timeOnly&&lotKey(o.prodLot)===k&&o.at<=last)t+=o.ok||0;});return (x.lots.length>1?k+": ":"")+fmtN(t)+" pcs đạt";}).filter(String));};
+  R("Lũy kế lot đến cuối ca",T(cum));
+  SEC(6,"PHÁT SINH VÀ TRUY XUẤT XUÔI","변경점 · 출하 추적","#197A43");
+  var m4d=[];try{m4s.forEach(function(m){if(!m||m.void||m.date!==g.date)return;var lk=lotKey(m.lot);if((lk&&allLots.indexOf(lk)>=0)||(m.model&&(normC(m.model).indexOf(normC(tp))>=0||normC(m.model).indexOf(normC(g.part))>=0)))m4d.push("4M: "+m.content);});}catch(e){}
+  R("Phát sinh · thay đổi 4M",T(function(x,i){var a=x.notes.slice(0,3);if(i===0)a=a.concat(m4d.slice(0,2));return a.length?a.join("\n"):"Không";}));
+  var fwd=function(x){var a=[];x.lots.forEach(function(k){try{nhLive().forEach(function(e){if(!nhParts(e).some(function(p){return p.lot===k;}))return;var h=e.htLot||nhHtLot(k,e.date);if(h&&a.indexOf(h)<0)a.push(h);});}catch(er){}
+      try{if(typeof llkData!=="undefined"&&llkData&&typeof cdData!=="undefined"&&cdData){(faBuild().byLot[k]||[]).forEach(function(e){var r=e.rec.r;if(e.rec.ret)return;var t="Giao "+r.date.split("-").reverse().join("/").slice(0,5)+(r.slip?" · "+r.slip:"")+" · "+fmtN(e.qty);if(a.indexOf(t)<0)a.push(t);});}}catch(er2){}});
+    return a.length?a.slice(0,4).join("\n"):dash;};
+  R("Lot hoàn thành · phiếu giao",T(fwd));
+  var res1=res?((res.code||"")+" "+(res.name&&res.name!==res.code?res.name:"")).trim()+" · "+fmtN(res.dm)+(res.dv==="g"?" g/pcs":" "+res.dv):"",rg=rule?(yes25(rule.allow)?"Được dùng"+(numOr(rule.max)!=null?" ≤ "+numOr(rule.max)+"%":""):"Không (chỉ nhựa zin)"):"Chưa có tiêu chuẩn";
+  var inf=function(a){return '<div class="inf">'+a.map(function(x){return '<div style="flex:'+x[2]+' 1 0"><small>'+esc(x[0])+'</small><b>'+esc(x[1]||dash)+'</b></div>';}).join("")+'</div>';};
+  var dvn=g.date.split("-").reverse().join("/"),mm=g.date.slice(5,7)+"/"+g.date.slice(0,4);
+  return '<div class="nkq"><div class="hole" style="top:102mm"></div><div class="hole" style="top:190mm"></div>'+
+    '<div class="hd"><div><div class="co">'+esc(window.APP_NAME||"AN MY N2P VINA · NAM LÂM")+'</div><div class="tt">NHẬT KÝ SẢN XUẤT VÀ TRUY XUẤT LOT</div><div class="sub">생산 일지 · Lot 추적 · Daily production and traceability log</div></div>'+
+    '<div><div class="dl">Ngày sản xuất · 생산일</div><div class="dd">'+dvn+'</div></div></div>'+
+    '<div style="border-top:.2mm solid #9AA9BF;margin-top:2mm">'+inf([["Mã hàng · 품번",tp,15],["Tên hàng · 품명",bom?bom.name:"",17],["Mã BTP ép nhựa",g.part,13],["Máy ép","Máy "+g.mc,10],["Khuôn · cavity",(mold?mold+" · ":"")+(bom&&bom.cav?bom.cav+" cav":""),19]])+
+    inf([["Cycle chuẩn",bom&&bom.cycle?fmtN(bom.cycle)+" s":"",9],["Nhựa theo BOM",res1,36],["Nhựa xay được phép",rg,20]])+'</div>'+
+    '<div class="tb"><div class="r hr"><div class="c0">Hạng mục · 항목</div><div class="c1">CA NGÀY · 주간<br>07:30 – 19:30</div><div class="c1">CA ĐÊM · 야간<br>19:30 – 07:30</div><div class="c2">CẢ NGÀY (24 giờ)</div></div>'+rows.join("")+'</div>'+
+    '<div class="sg"><div>Trưởng ca ngày · 주간 조장<small>Ký, ghi rõ họ tên</small></div><div>Trưởng ca đêm · 야간 조장<small>Ký, ghi rõ họ tên</small></div><div>QC kiểm tra · QC 확인<small>Ký, ghi rõ họ tên</small></div><div>Quản lý sản xuất · 생산관리<small>Ký, ghi rõ họ tên</small></div></div>'+
+    '<div class="ft"><span>In từ app lúc '+esc(fmtDate(new Date().toISOString()))+' · mỗi trang là một ngày sản xuất của một mã trên một máy</span><b>Quyển '+esc(tp)+' · '+esc(book)+' · trang '+no+'</b></div></div>';
+}
+function nkqBuild(){
+  var part=nkq.part,from=nkq.from||today(),to=nkq.to||today();if(to<from){var t=from;from=to;to=t;}
+  if(!part)return {err:"Chọn mã hàng."};
+  var pages=nkqPages(part,from,to);if(!pages.length)return {err:"Mã này không có sản lượng trong khoảng ngày đã chọn."};
+  if(pages.length>120)return {err:"Khoảng ngày này có "+pages.length+" trang. In mỗi lần tối đa 120 trang, chọn khoảng ngày ngắn hơn."};
+  var uses=[];try{fifoMemo=null;uses=fifoCalc().uses||[];}catch(e){}
+  var f=function(d){return d.split("-").reverse().join("/");},book=from===to?f(from):f(from).slice(0,5)+" – "+f(to);
+  return {html:pages.map(function(g,i){return nkqPage(g,i+1,book,uses);}).join(""),n:pages.length};
+}
+function nkqPrint(){
+  var b=nkqBuild();if(b.err){toast(b.err);return;}
+  var box=$("#printbox");if(!box){box=document.createElement("div");box.id="printbox";document.body.appendChild(box);}var old=$("#nkq-page");if(old)old.remove();
+  var st=document.createElement("style");st.id="nkq-page";st.textContent=NKQ_CSS+"@media print{@page{size:A4 portrait;margin:0}}";document.head.appendChild(st);box.innerHTML=b.html;
+  var done=function(){var e=$("#nkq-page");if(e)e.remove();box.textContent="";window.removeEventListener("afterprint",done);};window.addEventListener("afterprint",done);
+  toast("Đã dựng "+b.n+" trang. Khi in chọn khổ A4, lề Không, tỉ lệ 100%, bật In màu nền.");
+  try{window.print();}catch(e){done();toast("Trình duyệt này không mở được hộp thoại in.");}
+}
+function nkqCard(){
+  var ps=nkqParts();if(!nkq.from)nkq.from=repFrom||today();if(!nkq.to)nkq.to=repTo||today();
+  try{if(typeof nhRows!=="undefined"&&nhRows===null&&!nhLoading&&!memMode&&!nhErr)nhLoad();}catch(e){}
+  var n=nkq.part?nkqPages(nkq.part,nkq.from<=nkq.to?nkq.from:nkq.to,nkq.from<=nkq.to?nkq.to:nkq.from).length:0;
+  return '<section class="card" id="nkq-card"><h2>Quyển nhật ký sản xuất và truy xuất lot (A4)</h2>'+
+    '<p class="hint">Mỗi trang A4 dọc là một ngày 24 giờ (ca ngày và ca đêm) của một mã trên một máy: thiết lập lot, mẫu hư, purging, nhiệt độ khuôn, sấy nhựa, lot nguyên liệu, lot vật tư, số lượng, NG theo 12 loại lỗi, phát sinh. Lề trái chừa chỗ đục lỗ để đóng quyển.</p>'+
+    '<div class="grid"><label class="f">Mã hàng<select id="nkq-part"><option value="">— chọn mã —</option>'+ps.map(function(p){var t=tpOf(p);return '<option value="'+esc(p)+'"'+(p===nkq.part?" selected":"")+'>'+esc(t!==p?t+" ("+p+")":p)+'</option>';}).join("")+'</select></label>'+
+    '<label class="f">Từ ngày<input type="date" id="nkq-from" value="'+esc(nkq.from)+'"></label><label class="f">Đến ngày<input type="date" id="nkq-to" value="'+esc(nkq.to)+'"></label></div>'+
+    '<div class="row"><button type="button" class="btn" data-act="nkq-print">In quyển nhật ký'+(n?" ("+n+" trang)":"")+'</button></div></section>';
+}
+var viewJournal113=viewJournal;
+viewJournal=function(){return nkqCard()+viewJournal113();};
+document.addEventListener("change",function(e){var t=e.target;if(!t)return;
+  if(t.id==="nkq-part"){nkq.part=t.value;render();}else if(t.id==="nkq-from"){nkq.from=t.value;render();}else if(t.id==="nkq-to"){nkq.to=t.value;render();}});
+document.addEventListener("click",function(e){var t=e.target.closest&&e.target.closest("[data-act]");if(!t||t.dataset.act!=="nkq-print")return;try{nkqPrint();}catch(er){toast("Không dựng được nhật ký: "+(er&&er.message||er));}});
 
 function render(){
   if(needLogin){renderBanner();$("#view").innerHTML=view==="home"?viewHome(true):viewLogin();return;}
