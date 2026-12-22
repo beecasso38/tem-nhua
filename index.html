@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-+XuzzrxZwGJV1TeMsHII8kQMq5YLNXnXaOTQFQlfNg4=' 'sha256-a0T6JBBdtIeCmKi5Gv9v7YywWYEP/fQKAG9DTfeCuMM=' 'sha256-z25X9E3oqRbOGH95YtDny7p+VcfqK1Hn8dxxkb5RO5g='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-+XuzzrxZwGJV1TeMsHII8kQMq5YLNXnXaOTQFQlfNg4=' 'sha256-a0T6JBBdtIeCmKi5Gv9v7YywWYEP/fQKAG9DTfeCuMM=' 'sha256-XclROyS+k25EMco9bQuiI76gpktyFCAm+W7rQXBlUG8='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ANMY N2P Warehouse Management System</title>
@@ -3676,7 +3676,7 @@ try{var sh0=parseFloat(localStorage.getItem("n2p-shift")||window.SHIFT_HOURS||8)
 function lotKey(v){return String(v||"").trim().toUpperCase().replace(/\s+/g,"");}
 function lotHash(p){return "lsx-"+encodeURIComponent(lotKey(p));}
 function lotSlips(k){var jl={};jobs.forEach(function(j){if(j.status!=="CANCEL"&&lotKey(j.prodLot)===k)jl[j.id]=1;});return Array.from(slips.values()).filter(function(s){return lotKey(s.prodLot)===k||(s.job&&jl[s.job]);}).sort(function(a,b){return a.createdAt<b.createdAt?-1:1;});}
-var CLIENT_VER="2026-12-22.108",srvVer=null,moldWarn="";
+var CLIENT_VER="2026-12-22.111",srvVer=null,moldWarn="";
 function sheetWarn(){return moldWarn?'<section class="card" style="border-color:var(--crit)"><h2>Sheet Khuôn đang lệch cột</h2><p>'+esc(moldWarn)+'</p><p class="hint">Danh sách khuôn tạm thời trống cho tới khi sửa xong. Dữ liệu trong sheet không bị xóa.</p></section>':"";}
 function verWarn(){
   if(memMode||srvVer===null||["QL","KT","QLSX","KH"].indexOf(myRole)<0)return "";
@@ -10575,17 +10575,22 @@ function a0Out(kind,what){
     var bx=$("#printbox");if(!bx){bx=document.createElement("div");bx.id="printbox";document.body.appendChild(bx);}var o0=$("#a0-page");if(o0)o0.remove();var s0=document.createElement("style");s0.id="a0-page";s0.textContent="@media print{@page{size:"+sz[0]+"mm "+sz[1]+"mm;margin:0}}";bx.innerHTML=sv;document.head.appendChild(s0);
     var dn=function(){var e=$("#a0-page");if(e)e.remove();bx.textContent="";window.removeEventListener("afterprint",dn);};window.addEventListener("afterprint",dn);
     try{window.print();}catch(e){dn();toast("Trình duyệt này không mở được hộp thoại in.");}return;}
+  if(what.indexOf("scr-")===0){var z2=what==="scr-a3"?[420,297]:[297,210],b2=$("#printbox");if(!b2){b2=document.createElement("div");b2.id="printbox";document.body.appendChild(b2);}var o2=$("#a0-page");if(o2)o2.remove();
+    var s2=document.createElement("style");s2.id="a0-page";s2.textContent="@media print{@page{size:"+z2[0]+"mm "+z2[1]+"mm;margin:0}#printbox svg{width:"+z2[0]+"mm!important;height:"+z2[1]+"mm!important;min-width:0!important;max-width:none!important;display:block}#printbox{-webkit-print-color-adjust:exact;print-color-adjust:exact}}";
+    b2.innerHTML=a0Svg(m,{screen:true,color:true,fifo:true});document.head.appendChild(s2);
+    var d2=function(){var e=$("#a0-page");if(e)e.remove();b2.textContent="";window.removeEventListener("afterprint",d2);};window.addEventListener("afterprint",d2);
+    try{window.print();}catch(e){d2();toast("Trình duyệt này không mở được hộp thoại in.");}return;}
   if(what==="svg"){saveFile(name+"-A0.svg",new Blob(['<?xml version="1.0" encoding="UTF-8"?>\n'+a0Svg(m,{})],{type:"image/svg+xml"}));return;}
   var box=$("#printbox");if(!box){box=document.createElement("div");box.id="printbox";document.body.appendChild(box);}
   var old=$("#a0-page");if(old)old.remove();var st=document.createElement("style");st.id="a0-page";
   if(what==="a0"){box.innerHTML=a0Svg(m,{});st.textContent="@media print{@page{size:1189mm 841mm;margin:0}}";}
-  else{var pg=a4Pages(m);if(!pg.length){toast("Chưa có ô nào được tô màu. Đặt tên khu và chọn màu cho line hoặc kệ trước.");return;}box.innerHTML=pg.map(function(s){return s.replace("{N}",pg.length);}).join("");st.textContent="@media print{@page{size:A4 portrait;margin:10mm}}";}
+  else{var pg=a4Pages(m);if(!pg.length){toast(kind==="ktp"?"Nút này in màu KHU (màu chị đặt cho từng line, kệ), hiện chưa line nào có màu khu. Muốn in màu đỏ, vàng, xanh như màn hình, bấm \"In sơ đồ màu như màn hình\".":"Chưa có ô nào được tô màu. Đặt tên khu và chọn màu cho line hoặc kệ trước.");return;}box.innerHTML=pg.map(function(s){return s.replace("{N}",pg.length);}).join("");st.textContent="@media print{@page{size:A4 portrait;margin:10mm}}";}
   document.head.appendChild(st);
   var done=function(){var e=$("#a0-page");if(e)e.remove();box.textContent="";window.removeEventListener("afterprint",done);};
   window.addEventListener("afterprint",done);
   try{window.print();}catch(e){done();toast("Trình duyệt này không mở được hộp thoại in. Hãy tải file SVG.");}
 }
-function a0Btns(kind){return '<div class="row"><button type="button" class="btn small" data-act="a0-out" data-k="'+kind+'" data-w="a0">In / lưu PDF khổ A0 (đen trắng)</button><button type="button" class="btn small ghost" data-act="a0-out" data-k="'+kind+'" data-w="svg">Tải file A0 (.svg)</button><button type="button" class="btn small" data-act="a0-out" data-k="'+kind+'" data-w="a4">In ô màu khổ A4 để cắt dán</button></div>'+(kind==="ktp"?'<div class="row"><button type="button" class="btn small ghost" data-act="a0-out" data-k="ktp" data-w="bl-a0">In layout trắng khổ A0</button><button type="button" class="btn small ghost" data-act="a0-out" data-k="ktp" data-w="bl-a3">In layout trắng khổ A3</button><button type="button" class="btn small ghost" data-act="a0-out" data-k="ktp" data-w="bl-a4">In layout trắng khổ A4</button></div><p class="hint">Layout trắng: chỉ có khung kho, tên line, kệ và số ô; không in mã hàng, lot, tên khu và màu. Dùng để ghi tay khi kiểm kê hoặc xếp lại kho.</p>':'')+'<p class="hint">Bản A0: trong hộp thoại in chọn "Lưu dưới dạng PDF", khổ giấy để mặc định, rồi gửi file cho tiệm in. Ô màu A4: in màu đúng 100% (không chọn "vừa trang giấy"), cắt theo nét đứt, dán lên ô cùng số trên bản A0.</p>';}
+function a0Btns(kind){return '<div class="row"><button type="button" class="btn small" data-act="a0-out" data-k="'+kind+'" data-w="a0">In / lưu PDF khổ A0 (đen trắng)</button><button type="button" class="btn small ghost" data-act="a0-out" data-k="'+kind+'" data-w="svg">Tải file A0 (.svg)</button><button type="button" class="btn small" data-act="a0-out" data-k="'+kind+'" data-w="a4">In ô màu khổ A4 để cắt dán</button></div>'+(kind==="ktp"?'<div class="row"><button type="button" class="btn small" data-act="a0-out" data-k="ktp" data-w="scr-a4">In sơ đồ màu như màn hình khổ A4</button><button type="button" class="btn small" data-act="a0-out" data-k="ktp" data-w="scr-a3">In sơ đồ màu như màn hình khổ A3</button></div><p class="hint">Sơ đồ màu như màn hình: màu đỏ, vàng, xanh theo thứ tự lấy hàng (FIFO) tại lúc in, kèm mã hàng, ngày sản xuất, số thùng. Nút "In ô màu khổ A4 để cắt dán" thì in <b>màu khu</b> (màu đặt cho từng line, kệ ở mục Tên khu), không phải màu FIFO.</p><div class="row"><button type="button" class="btn small ghost" data-act="a0-out" data-k="ktp" data-w="bl-a0">In layout trắng khổ A0</button><button type="button" class="btn small ghost" data-act="a0-out" data-k="ktp" data-w="bl-a3">In layout trắng khổ A3</button><button type="button" class="btn small ghost" data-act="a0-out" data-k="ktp" data-w="bl-a4">In layout trắng khổ A4</button></div><p class="hint">Layout trắng: chỉ có khung kho, tên line, kệ và số ô; không in mã hàng, lot, tên khu và màu. Dùng để ghi tay khi kiểm kê hoặc xếp lại kho.</p>':'')+'<p class="hint">Bản A0: trong hộp thoại in chọn "Lưu dưới dạng PDF", khổ giấy để mặc định, rồi gửi file cho tiệm in. Ô màu A4: in màu đúng 100% (không chọn "vừa trang giấy"), cắt theo nét đứt, dán lên ô cùng số trên bản A0.</p>';}
 function ktpHits(){var q=normC(ktpQ),o={};if(!q||!ktpMap)return o;Object.keys(ktpMap).forEach(function(k){var c=ktpMap[k];if(!KTP_CELL.test(k))return;if(ktpItems(c).some(function(x){return normC(x.part).indexOf(q)>=0||normC(x.lots).indexOf(q)>=0;}))o[k]=1;});return o;}
 function viewKtp(){
   if(!ktpSee())return '<section class="card"><h2>Sơ đồ kho thành phẩm</h2><p class="hint">Trang này không dành cho tài khoản công nhân đứng máy.</p></section>';
@@ -12030,6 +12035,65 @@ document.addEventListener("click",function(e){var t=e.target&&e.target.closest?e
   if(a==="kx-add"){kxInit();if(ktpX.rows.length>=8){toast("Một ô ghi tối đa 9 mã hàng.");return;}ktpX.rows.push({part:"",lots:"",boxes:"",per:"",odd:""});kxRedraw();var ins=document.querySelectorAll('#kx-box [data-kx="part"]');if(ins.length)ins[ins.length-1].focus();}
   else if(a==="kx-del"){kxInit();ktpX.rows.splice(+t.getAttribute("data-i"),1);kxRedraw();}
   else if(a==="ktp-clear"||a==="ktp-close")ktpX.id="";});
+
+/* ----- Bản .110: thẻ hopper để ép plastic tại máy (bản trống, bản trống theo máy, bản đã điền theo hopper capa) ----- */
+var HCT_CSS='.hct{width:210mm;height:296mm;box-sizing:border-box;padding:10mm 11mm 8mm;font:10.5pt/1.3 Arial,Helvetica,sans-serif;color:#000;display:flex;flex-direction:column;gap:3mm;break-after:page;page-break-after:always;overflow:hidden}'+
+  '.hct-h{display:flex;gap:3mm;align-items:stretch}.hct-t{flex:1;border:.7mm solid #000;padding:2mm 4mm}.hct-t b{display:block;font-size:24pt;line-height:1.05;letter-spacing:.3pt}.hct-t span{font-size:9.5pt}.hct-b{border:.7mm solid #000;width:36mm;text-align:center;padding:1.2mm 1mm}.hct-b span{display:block;font-size:8.5pt}.hct-b b{display:block;font-size:26pt;line-height:1.1;min-height:11mm}'+
+  '.hct-m{display:flex;gap:5mm}.hct-f{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:1.6mm}.hct-r{display:flex;flex-direction:column;min-width:0}.hct-r span{font-size:8.5pt;line-height:1.2}.hct-r div{border:.35mm solid #000;height:9.5mm;box-sizing:border-box;padding:0 2mm;font-size:15pt;font-weight:700;line-height:8.8mm;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hct-r.sm div{font-size:12pt}.hct-r.big div{height:15mm;font-size:24pt;line-height:14.2mm}.hct-2{display:flex;gap:2.5mm}.hct-2 .hct-r{flex:1 1 0}'+
+  '.hct-s{width:52mm;flex:none;display:flex;flex-direction:column;align-items:center}.hct-s svg{width:52mm;height:124mm;display:block}'+
+  '.hct-k{font-size:10pt;font-weight:700;margin-bottom:1mm}#printbox .hct table{border-collapse:collapse;width:100%;table-layout:fixed;margin:0}#printbox .hct th,#printbox .hct td{border:.35mm solid #000;padding:0 1.5mm;font:8.5pt/1.2 Arial,Helvetica,sans-serif;text-align:center;vertical-align:middle;text-transform:none;letter-spacing:0;color:#000;background:#fff;white-space:normal}#printbox .hct th{height:9mm;font-weight:700}#printbox .hct td{height:9.8mm}#printbox .hct td.l{text-align:left;font-weight:700;width:38mm}#printbox .hct td.c{width:14mm;font-weight:700}'+
+  '.hct-n{font-size:8.5pt;line-height:1.3;border-top:.35mm solid #000;padding-top:1.5mm;margin-top:auto}';
+function hctSvg(cap,pos,limit){
+  var top=14,bot=196,xl=26,xr=74,y=function(f){return bot-(bot-top)*f;},s='<svg viewBox="0 0 100 276" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Hình phễu sấy có thang chia mức">';
+  s+='<rect x="'+(xl-3)+'" y="6" width="'+(xr-xl+6)+'" height="8" fill="none" stroke="#000" stroke-width="1.2"/>';
+  s+='<path d="M'+xl+' '+top+' H'+xr+' V'+bot+' L58 244 H42 L'+xl+' '+bot+' Z" fill="#fff" stroke="#000" stroke-width="1.6"/><rect x="44" y="244" width="12" height="16" fill="none" stroke="#000" stroke-width="1.2"/>';
+  for(var i=1;i<=20;i++){var f=i/20,yy=y(f),maj=i%2===0;s+='<line x1="'+xr+'" x2="'+(xr+(maj?6:3))+'" y1="'+yy+'" y2="'+yy+'" stroke="#000" stroke-width="'+(maj?0.9:0.5)+'"/>';
+    if(maj){s+='<text x="'+(xr+8)+'" y="'+(yy+2.6)+'" font-size="7.5" font-family="Arial" font-weight="700">'+f.toFixed(1)+'</text><line x1="'+xl+'" x2="'+xr+'" y1="'+yy+'" y2="'+yy+'" stroke="#bbb" stroke-width="0.3"/>';
+      if(cap>0)s+='<text x="'+(xl-3)+'" y="'+(yy+2.4)+'" font-size="6.2" font-family="Arial" text-anchor="end">'+fmtN(Math.round(cap*f))+'</text>';}}
+  if(cap>0)s+='<text x="'+(xl-3)+'" y="'+(top-9)+'" font-size="6.2" font-family="Arial" text-anchor="end">kg</text>';
+  s+='<text x="'+(xr+8)+'" y="'+(top-9)+'" font-size="6.2" font-family="Arial">mức</text>';
+  if(pos!=null&&pos>0){var p=Math.min(1,pos),yp=y(p);s+='<line x1="'+(xl-6)+'" x2="'+(xr+7)+'" y1="'+yp+'" y2="'+yp+'" stroke="#c00" stroke-width="2.2"/><rect x="'+(xl+3)+'" y="'+(yp+2)+'" width="'+(xr-xl-6)+'" height="11" fill="#fff" stroke="#c00" stroke-width="0.6"/><text x="50" y="'+(yp+10.3)+'" font-size="6.8" font-family="Arial" font-weight="700" text-anchor="middle" fill="#c00">'+hcF(pos,2)+(limit?' · '+hcF(limit,1)+' kg':'')+'</text>';}
+  s+='<text x="50" y="270" font-size="6.4" font-family="Arial" text-anchor="middle">xuống trục vít</text>';
+  return s+'</svg>';}
+/* d: {m, cap, part, name, resin, color, temp, minH, kgH, pos, limit, fullH, topup, date} – thiếu ô nào thì để trống để ghi tay */
+function hctCard(d){d=d||{};var v=function(x){return x==null||x===""?"&nbsp;":esc(String(x));},r=function(lab,val,big){return '<div class="hct-r'+(big===true?" big":big?" "+big:"")+'"><span>'+lab+'</span><div>'+v(val)+'</div></div>';};
+  var six='<th>Lần 1</th><th>Lần 2</th><th>Lần 3</th><th>Lần 4</th><th>Lần 5</th><th>Lần 6</th>',e6='<td></td><td></td><td></td><td></td><td></td><td></td>',
+    ca=function(n){return '<tr><td class="c" rowspan="3">'+n+'</td><td class="l">Giờ đo</td>'+e6+'</tr><tr><td class="l">Đồng hồ số (°C)</td>'+e6+'</tr><tr><td class="l">Đồng hồ analog (°C)</td>'+e6+'</tr>';};
+  return '<div class="hct"><div class="hct-h"><div class="hct-t"><b>THẺ HOPPER</b><span>Sấy nhựa · mức báo động đổ nhựa · theo dõi nhiệt độ sấy</span></div><div class="hct-b"><span>MÁY ÉP SỐ</span><b>'+v(d.m)+'</b></div><div class="hct-b"><span>PHỄU (kg)</span><b>'+v(d.cap?fmtN(d.cap):"")+'</b></div></div>'+
+    '<div class="hct-m"><div class="hct-f">'+r("Mã hàng",d.part,true)+r("Tên hàng",d.name,"sm")+r("Loại nhựa",d.resin,"sm")+
+    '<div class="hct-2">'+r("Màu nhựa",d.color)+r("Lot sản xuất",d.lot)+'</div>'+
+    '<div class="hct-2">'+r("Nhiệt độ sấy chuẩn (°C)",d.temp)+r("Sấy tối thiểu (giờ)",d.minH)+'</div>'+
+    '<div class="hct-2">'+r("Nhựa dùng (kg/giờ)",d.kgH)+r("Vạch báo động (mức 0–1)",d.pos)+'</div>'+
+    '<div class="hct-2">'+r("Kg tối thiểu trong phễu",d.limit)+r("Đổ đầy chạy được (giờ)",d.fullH)+'</div>'+
+    '<div class="hct-2">'+r("Mỗi lần đổ thêm tối đa (kg)",d.topup)+r("Ngày ghi · người ghi",d.date)+'</div></div>'+
+    '<div class="hct-s">'+hctSvg(d.cap||0,d.posN,d.limitN)+'</div></div>'+
+    '<div><div class="hct-k">Đổ nhựa và giờ sấy</div><table><thead><tr><th style="width:10mm">Lần</th><th>Ngày, giờ đổ nhựa</th><th>Lot nhựa (trên tem)</th><th>Số kg</th><th>Bắt đầu sấy lúc</th><th>Đủ giờ sấy, được ép từ</th><th>Người đổ</th></tr></thead><tbody>'+[1,2,3].map(function(i){return '<tr><td class="c" style="width:10mm">'+i+'</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>';}).join("")+'</tbody></table></div>'+
+    '<div><div class="hct-k">Nhiệt độ sấy đo mỗi 2 giờ (mỗi ca 6 lần)</div><table><thead><tr><th style="width:14mm">Ca</th><th style="width:38mm">Nội dung</th>'+six+'</tr></thead><tbody>'+ca("Ngày")+ca("Đêm")+'</tbody></table></div>'+
+    '<div class="hct-n"><b>Cách dùng:</b> '+(d.posN?'vạch đỏ là mức báo động app tính cho mã này.':'kẻ một vạch ngang lên hình phễu tại mức app tính cho mã đang chạy (trang Hopper capa).')+' Nhựa trong phễu tụt tới vạch thì đổ thêm ngay để nhựa kịp sấy đủ giờ. Nhiệt độ lệch chuẩn: báo tổ trưởng, ghi ở trang Đổ nhựa và sấy. Đổi mã hàng hoặc sang ngày mới: lau thẻ, ghi lại.</div></div>';}
+function hctFill(c){var t=c.std?numOr(c.std.temp):null,tol=c.std?numOr(c.std.tol):null;
+  return {m:c.m,cap:c.cap,part:c.key,name:c.name,resin:c.resin,color:"",temp:t!=null?t+(tol!=null?" ± "+tol:""):"",minH:hcF(c.minH,1),kgH:hcF(c.kgH,2),pos:hcF(c.pos,2),limit:hcF(c.limit,1),fullH:hcF(c.fullH,1),topup:hcF(c.topup,1),date:xntVn(today()),posN:c.pos,limitN:c.limit};}
+function hctPrint(cards){if(!cards.length){toast("Không có thẻ nào để in.");return;}
+  var h=cards.map(hctCard).join("");
+  var box=$("#printbox");if(!box){box=document.createElement("div");box.id="printbox";document.body.appendChild(box);}var old=$("#hct-page");if(old)old.remove();
+  var st=document.createElement("style");st.id="hct-page";st.textContent=HCT_CSS+"@media print{@page{size:A4 portrait;margin:0}}";document.head.appendChild(st);box.innerHTML=h;
+  var done=function(){var e=$("#hct-page");if(e)e.remove();box.textContent="";window.removeEventListener("afterprint",done);};window.addEventListener("afterprint",done);
+  try{window.print();}catch(e){done();toast("Trình duyệt này không mở được hộp thoại in.");}}
+function hctRunning(){var out=[],miss=[];for(var i=1;i<=23;i++){var x=mtInfo(i),part=(x.run&&x.run.part)||"";if(!part){var o=liveOuts().filter(function(o){return String(parseInt(o.machine,10))===String(i)&&o.date===today()&&!o.timeOnly;})[0];if(o)part=o.part;}
+    if(!part)continue;var c=hcCalc(part,i);if(c.ok)out.push(hctFill(c));else miss.push("máy "+i+" ("+part+")");}return {cards:out,miss:miss};}
+function hctHtml(){var ms=Array.from({length:23},function(_,i){return i+1;});
+  return '<section class="card" id="hct-card"><h2>Thẻ hopper để ép plastic tại máy</h2><p class="hint">Thẻ khổ A4 dọc, mỗi tờ một thẻ: hình phễu có thang chia mức, số máy, mã hàng, loại nhựa, lot sản xuất, nhiệt độ và thời gian sấy, kg/giờ, vạch báo động; bảng ghi 3 lần đổ nhựa (ngày giờ, lot nhựa, giờ sấy) và bảng đo nhiệt độ sấy mỗi 2 giờ theo đồng hồ số và đồng hồ analog. Ép plastic rồi ghi bằng bút lông; đổi mã thì lau và ghi lại, kẻ vạch lên hình phễu theo mức app tính.</p>'+
+    '<div class="row"><button type="button" class="btn" data-act="hct-blank">In thẻ trống</button><button type="button" class="btn" data-act="hct-all">In thẻ trống cho 23 máy (có số máy, sức chứa phễu)</button><button type="button" class="btn ghost" data-act="hct-run">In thẻ đã điền của các máy đang chạy</button></div>'+
+    '<div class="row" style="align-items:flex-end;margin-top:8px"><label class="f" style="max-width:150px">Thẻ trống của máy<select id="hct-m">'+ms.map(function(i){return '<option value="'+i+'">Máy '+i+' · '+fmtN(hcCap(i))+' kg</option>';}).join("")+'</select></label><button type="button" class="btn small ghost" data-act="hct-one">In thẻ trống của máy này</button></div>'+
+    '<p class="hint">Thẻ đã điền của một mã: chọn mã và máy ở bảng bên dưới rồi bấm "In thẻ hopper". Thang kg trên hình phễu lấy theo sức chứa phễu của máy (<code>window.HOPPER_KG</code> trong config.js nếu khác mặc định).</p></section>';}
+function hcBtns(c){return '<span class="row"><button type="button" class="btn small" data-act="hc-print" data-p="'+esc(c.key)+'" data-m="'+esc(c.m)+'">In hồ sơ</button><button type="button" class="btn small" data-act="hct-part" data-p="'+esc(c.key)+'" data-m="'+esc(c.m)+'">In thẻ hopper</button><button type="button" class="btn small ghost" data-act="hc-xlsx" data-p="'+esc(c.key)+'" data-m="'+esc(c.m)+'">Tải Excel</button><a class="btn small ghost" href="#hopper-capa" data-act="hc-open" data-p="'+esc(c.key)+'" data-m="'+esc(c.m)+'">Mở trang hopper capa</a></span>';}
+var viewHc109=viewHc;
+viewHc=function(){return hctHtml()+viewHc109();};
+document.addEventListener("click",function(e){var t=e.target&&e.target.closest?e.target.closest("[data-act]"):null;if(!t)return;var a=t.getAttribute("data-act");
+  if(a==="hct-blank")hctPrint([{}]);
+  else if(a==="hct-all")hctPrint(Array.from({length:23},function(_,i){return {m:i+1,cap:hcCap(i+1)};}));
+  else if(a==="hct-one"){var m=parseInt(($("#hct-m")||{}).value,10)||1;hctPrint([{m:m,cap:hcCap(m)}]);}
+  else if(a==="hct-run"){var R=hctRunning();if(!R.cards.length){toast(R.miss.length?"Chưa tính được hopper capa cho: "+R.miss.join(", ")+".":"Chưa có máy nào đang chạy theo Tình trạng máy hoặc sản lượng hôm nay.");return;}if(R.miss.length)toast("Bỏ qua (chưa đủ số liệu BOM): "+R.miss.join(", ")+".");hctPrint(R.cards);}
+  else if(a==="hct-part"){var c=hcCalc(t.getAttribute("data-p"),t.getAttribute("data-m"));if(!c.ok){toast(c.why);return;}hctPrint([hctFill(c)]);}});
 
 function render(){
   if(needLogin){renderBanner();$("#view").innerHTML=view==="home"?viewHome(true):viewLogin();return;}
