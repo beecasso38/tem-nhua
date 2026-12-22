@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-+XuzzrxZwGJV1TeMsHII8kQMq5YLNXnXaOTQFQlfNg4=' 'sha256-a0T6JBBdtIeCmKi5Gv9v7YywWYEP/fQKAG9DTfeCuMM=' 'sha256-LOs3QH2DY+QA1AsXuxHfCH3QjzbnTFDeeCUmJGP0wWU='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-+XuzzrxZwGJV1TeMsHII8kQMq5YLNXnXaOTQFQlfNg4=' 'sha256-a0T6JBBdtIeCmKi5Gv9v7YywWYEP/fQKAG9DTfeCuMM=' 'sha256-AylZl5iR/17su1SYFkS+/OD3nSlAWszD9U4WDEejJPk='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ANMY N2P Warehouse Management System</title>
@@ -3676,7 +3676,7 @@ try{var sh0=parseFloat(localStorage.getItem("n2p-shift")||window.SHIFT_HOURS||8)
 function lotKey(v){return String(v||"").trim().toUpperCase().replace(/\s+/g,"");}
 function lotHash(p){return "lsx-"+encodeURIComponent(lotKey(p));}
 function lotSlips(k){var jl={};jobs.forEach(function(j){if(j.status!=="CANCEL"&&lotKey(j.prodLot)===k)jl[j.id]=1;});return Array.from(slips.values()).filter(function(s){return lotKey(s.prodLot)===k||(s.job&&jl[s.job]);}).sort(function(a,b){return a.createdAt<b.createdAt?-1:1;});}
-var CLIENT_VER="2026-12-23.112",srvVer=null,moldWarn="";
+var CLIENT_VER="2026-12-23.113",srvVer=null,moldWarn="";
 function sheetWarn(){return moldWarn?'<section class="card" style="border-color:var(--crit)"><h2>Sheet Khuôn đang lệch cột</h2><p>'+esc(moldWarn)+'</p><p class="hint">Danh sách khuôn tạm thời trống cho tới khi sửa xong. Dữ liệu trong sheet không bị xóa.</p></section>':"";}
 function verWarn(){
   if(memMode||srvVer===null||["QL","KT","QLSX","KH"].indexOf(myRole)<0)return "";
@@ -12105,6 +12105,11 @@ function vbPrefix(code,resin){
   if(cfg[p]!=null&&/^[A-Z0-9]{1,6}$/.test(String(cfg[p]).toUpperCase()))return String(cfg[p]).toUpperCase();
   return base[p]||(resin?"R":"VT");
 }
+/* file không có sheet tổng hợp (cột PHÂN LOẠI): đoán nhựa theo mã M73, mã kho tự đặt tính bằng kg, hoặc tên có chữ nhựa / tên loại nhựa */
+function vbResinGuess(code,name,unit){
+  if(unit!=="kg"||/^M0\d|^M99/.test(String(code||"").toUpperCase()))return false;
+  return /^M73/.test(String(code||"").toUpperCase())||!vbStd(code)||/NHUA|PCABS|LUPO|HIPS|ABS|TPE|PBT|^PP|^PC/.test(nrm25(vbVn(name)));
+}
 function vbLotOf(code,resin,day){return vbPrefix(code,resin)+day.slice(2,4)+day.slice(5,7)+day.slice(8,10);}
 function vbDate(v){
   if(typeof v==="number"&&v>30000&&v<80000){var d=new Date(Math.round((v-25569)*864e5));return d.getUTCFullYear()+"-"+p2(d.getUTCMonth()+1)+"-"+p2(d.getUTCDate());}
@@ -12172,7 +12177,7 @@ function vbBuild(){
       if(!g.name&&r.name)g.name=r.name;var d=g.days[r.day];if(!d){d=g.days[r.day]={day:r.day,qty:0};g.list.push(d);}d.qty+=r.qty;});
     Object.keys(vb.items).forEach(function(k){if(!by[k]&&vb.optOpen&&vb.items[k].open>0){by[k]={code:vb.items[k].code,name:vb.items[k].name,unit:vb.items[k].unit,days:{},list:[]};order.push(k);}});
     order.forEach(function(k){
-      var g=by[k],it=vb.items[k]||null,resin=it?it.resin:(/^M73/.test(g.code)||(!vbStd(g.code)&&g.unit==="kg")),al=alias(g.code);
+      var g=by[k],it=vb.items[k]||null,resin=it?it.resin:vbResinGuess(g.code,g.name,g.unit),al=alias(g.code);
       if(it&&it.name&&!g.name)g.name=it.name;if(it&&it.unit)g.unit=g.unit||it.unit;
       var mine=all.filter(function(b){return vbBagHit(b,g.code,al);}).map(function(b){return {b:b,day:xntDay(b.createdAt),free:vbBagQty0(b)};}).sort(function(x,y){return x.day<y.day?-1:x.day>y.day?1:0;});
       var mk=function(day,qty,have,opening){
@@ -12245,7 +12250,7 @@ async function vbFile(file){
     if(!p.sheet)vb.msg="File này không có sheet nhập xuất (cần cột \"NGÀY\", \"MÃ VẬT TƯ\", \"NHẬP TRONG KỲ\").";
     else if(!p.rc.length&&!Object.keys(p.items).length)vb.msg="Sheet \""+p.sheet+"\" không có dòng nhập nào.";
     else{vb.rc=p.rc;vb.items=p.items;vb.file=file.name;vb.openDate=p.openDate;if(!vb.from)vb.from=p.openDate;
-      vb.msg="Đã đọc "+p.nIn+" dòng nhập"+(p.nRet?" (bỏ "+p.nRet+" dòng sản xuất trả lại kho)":"")+", "+Object.keys(p.items).length+" mã trong sheet tổng hợp. Kỳ bắt đầu "+p.openDate.split("-").reverse().join("/")+".";}
+      vb.msg="Đã đọc "+p.nIn+" dòng nhập"+(p.nRet?" (bỏ "+p.nRet+" dòng sản xuất trả lại kho)":"")+", "+(Object.keys(p.items).length?Object.keys(p.items).length+" mã trong sheet tổng hợp":"file không có sheet tổng hợp nên không tạo lot tồn đầu kỳ")+". Kỳ bắt đầu "+p.openDate.split("-").reverse().join("/")+".";}
   }catch(e){vb.msg=(e&&e.message)||"Không đọc được file.";}
   vb.plan=null;render();
 }
