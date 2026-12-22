@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-+XuzzrxZwGJV1TeMsHII8kQMq5YLNXnXaOTQFQlfNg4=' 'sha256-a0T6JBBdtIeCmKi5Gv9v7YywWYEP/fQKAG9DTfeCuMM=' 'sha256-39de1aC40rq4PqVthjbr0lBNJSoI4TRDAkPY/sw4uBU='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-+XuzzrxZwGJV1TeMsHII8kQMq5YLNXnXaOTQFQlfNg4=' 'sha256-a0T6JBBdtIeCmKi5Gv9v7YywWYEP/fQKAG9DTfeCuMM=' 'sha256-e2NYho/1loPOcOoiqNMZJaK4mUsAMX3WAKFVnsOrrgg='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ANMY N2P Warehouse Management System</title>
@@ -3654,7 +3654,7 @@ try{var sh0=parseFloat(localStorage.getItem("n2p-shift")||window.SHIFT_HOURS||8)
 function lotKey(v){return String(v||"").trim().toUpperCase().replace(/\s+/g,"");}
 function lotHash(p){return "lsx-"+encodeURIComponent(lotKey(p));}
 function lotSlips(k){var jl={};jobs.forEach(function(j){if(j.status!=="CANCEL"&&lotKey(j.prodLot)===k)jl[j.id]=1;});return Array.from(slips.values()).filter(function(s){return lotKey(s.prodLot)===k||(s.job&&jl[s.job]);}).sort(function(a,b){return a.createdAt<b.createdAt?-1:1;});}
-var CLIENT_VER="2026-12-22.98",srvVer=null,moldWarn="";
+var CLIENT_VER="2026-12-22.100",srvVer=null,moldWarn="";
 function sheetWarn(){return moldWarn?'<section class="card" style="border-color:var(--crit)"><h2>Sheet Khuôn đang lệch cột</h2><p>'+esc(moldWarn)+'</p><p class="hint">Danh sách khuôn tạm thời trống cho tới khi sửa xong. Dữ liệu trong sheet không bị xóa.</p></section>':"";}
 function verWarn(){
   if(memMode||srvVer===null||["QL","KT","QLSX","KH"].indexOf(myRole)<0)return "";
@@ -10467,7 +10467,7 @@ function ktpCan(){return ["KHO","XT","QL","QLSX","KH"].indexOf(myRole)>=0;}
 function ktpSee(){return !!myRole&&myRole!=="CN";}
 function ktpNeed(){if(ktpSee()&&!ktpMap&&!ktpLoading&&!memMode&&(!ktpErr||Date.now()-ktpErrAt>5000))ktpLoad();}
 async function ktpLoad(){ktpLoading=true;ktpErr="";try{var r=await api("ktpLoad",{});ktpMap={};(r.rows||[]).forEach(function(x){if(x&&x.id)ktpMap[x.id]=x;});}catch(e){ktpErr=errMsg(e,"Không tải được sơ đồ kho thành phẩm.");ktpErrAt=Date.now();}ktpLoading=false;render();}
-function ktpCfg(){var c=(ktpMap&&ktpMap.CFG)||{},n=function(v,d,hi){v=Math.round(num(v));return v>=1&&v<=hi?v:d;};return {la:n(c.la,11,24),pa:n(c.pa,9,12),lb:n(c.lb,7,24),pb:n(c.pb,8,12),kr:n(c.kr,4,6),kc:n(c.kc,6,12),kl:n(c.kl,3,5)};}
+function ktpCfg(){var c=(ktpMap&&ktpMap.CFG)||{},n=function(v,d,hi){v=Math.round(num(v));return v>=1&&v<=hi?v:d;};return {la:n(c.la,11,24),pa:n(c.pa,9,12),lb:n(c.lb,7,24),pb:n(c.pb,8,12),kr:n(c.kr,4,6),kc:n(c.kc,6,12),kl:n(c.kl,3,5),la11:(c.la11==null||c.la11==="")?4:Math.max(0,Math.min(8,Math.round(num(c.la11))||0))};}
 var KTP_CELL=/^(?:L[AB]\d{1,2}-\d{1,2}|K\d-\d{1,2}-\d)$/;
 function ktpRowOf(id){return String(id).split("-")[0];}
 function ktpRow(id){return (ktpMap&&ktpMap["D-"+id])||{};}
@@ -10480,7 +10480,7 @@ function ktpFilled(c){return !!(c&&(c.part||c.lots||num(c.boxes)>0));}
 function ktpModel(){
   var g=ktpCfg(),Y0=118,Y1=806,AIS=60,LAB=22,ch=(Y1-Y0-AIS-2*LAB)/(g.pa+g.pb),ay=Y0+LAB+g.pb*ch,XM={11:95,10:260,9:425,8:590,7:755},k;
   for(k=6;k>=1;k--)XM[k]=755+(7-k)*(349/6);
-  var m={title:"SƠ ĐỒ KHO THÀNH PHẨM / BÁN THÀNH PHẨM",sub:"LA = dãy thùng A7→A10 ("+g.la+" line × "+g.pa+" pallet) · LB = dãy thùng B9→B11 ("+g.lb+" line × "+g.pb+" pallet) · K = kệ cuối xưởng (A1→B8) · pallet 1 nằm sát lối đi",cells:[],labels:[],shapes:[],legend:[]},seen={};
+  var m={title:"SƠ ĐỒ KHO THÀNH PHẨM / BÁN THÀNH PHẨM",sub:"LA = dãy thùng A7→A10 ("+g.la+" line × "+g.pa+" pallet)"+(g.la11?", A10→A11 (LA"+(g.la+1)+"–LA"+(g.la+g.la11)+")":"")+" · LB = dãy thùng B9→B11 ("+g.lb+" line × "+g.pb+" pallet) · K = kệ cuối xưởng (A1→B8) · pallet 1 nằm sát lối đi",cells:[],labels:[],shapes:[],legend:[]},seen={};
   m.shapes.push({k:"rect",x:20,y:Y0-14,w:1149,h:Y1-Y0+28,sw:1.6});
   m.shapes.push({k:"rect",x:20,y:ay,w:1149,h:AIS,dash:true,sw:1});m.shapes.push({k:"text",x:(XM[10]+XM[8])/2,y:ay+AIS/2+5,t:"LỐI ĐI CHÍNH",fs:15,b:true});
   m.shapes.push({k:"text",x:1140,y:ay+AIS/2+3,t:"CỬA CUỐN",fs:8,b:true});m.shapes.push({k:"text",x:52,y:ay+AIS/2-3,t:"SÀN LỬNG",fs:8,b:true});m.shapes.push({k:"text",x:52,y:ay+AIS/2+8,t:"cửa vào",fs:7});
@@ -10488,8 +10488,8 @@ function ktpModel(){
   var zone=function(R,col){if(R.name||col){var kk=(R.name||"")+"|"+col;if(!seen[kk]){seen[kk]=1;m.legend.push({name:R.name||"(chưa đặt tên)",fill:col});}}};
   var cellTxt=function(C){var t=[];if(C.part)t.push(C.part);if(num(C.boxes)>0)t.push(fmtN(num(C.boxes))+" thùng"+(num(C.per)>0?" × "+fmtN(num(C.per)):""));if(num(C.stack)>0)t.push("chồng "+fmtN(num(C.stack)));return t;};
   /* dãy thùng: S = [tiền tố, số line, số pallet, cột bắt đầu (line 1), cột kết thúc, phía trên?] */
-  [["LB",g.lb,g.pb,9,11,true],["LA",g.la,g.pa,7,10,false]].forEach(function(S){var pitch=(XM[S[3]]-XM[S[4]])/S[1],cw=pitch-5;
-    for(var r=1;r<=S[1];r++){var rid=S[0]+r,R=ktpRow(rid),col=ktpColor(R.color),x=XM[S[3]]-r*pitch+2.5;zone(R,col);
+  [["LB",g.lb,g.pb,9,11,true,0],["LA",g.la,g.pa,7,10,false,0],["LA",g.la11,g.pa,10,11,false,g.la]].forEach(function(S){if(!S[1])return;var pitch=(XM[S[3]]-XM[S[4]])/S[1],cw=pitch-5;
+    for(var r=1;r<=S[1];r++){var rid=S[0]+(r+S[6]),R=ktpRow(rid),col=ktpColor(R.color),x=XM[S[3]]-r*pitch+2.5;zone(R,col);
       m.labels.push({id:rid,x:x,y:S[5]?Y0:Y1-LAB+3,w:cw,h:LAB-3,t1:rid,t2:R.name||"",fill:col});
       for(var c=1;c<=S[2];c++){var id=rid+"-"+c,C=ktpCell(id),y=S[5]?ay-c*ch:ay+AIS+(c-1)*ch;
         m.cells.push({id:id,row:rid,x:x,y:y+1.5,w:cw,h:ch-3,t1:id,t:cellTxt(C),fill:col,zone:R.name||"",lots:C.lots||"",on:ktpFilled(C)});}}});
@@ -10548,6 +10548,11 @@ function a4Pages(m){
 }
 function a0Out(kind,what){
   var m=kind==="wh"?whModel():ktpModel(),name=kind==="wh"?"so-do-kho-vat-tu":"so-do-kho-thanh-pham";
+  if(what.indexOf("bl-")===0){m.cells.forEach(function(c){c.t=[];c.fill="";c.zone="";c.lots="";c.on=false;});m.labels.forEach(function(l){l.t2="";l.fill="";});m.legend=[];
+    var sz=what==="bl-a4"?[297,210,"A4"]:what==="bl-a3"?[420,297,"A3"]:[1189,841,"A0"],sv=a0Svg(m,{}).replace(' width="1189mm" height="841mm"',' width="'+sz[0]+'mm" height="'+sz[1]+'mm"').replace(" · bản đen trắng khổ A0, dán ô màu khổ A4 lên các ô tương ứng"," · layout trắng khổ "+sz[2]+" để ghi tay");
+    var bx=$("#printbox");if(!bx){bx=document.createElement("div");bx.id="printbox";document.body.appendChild(bx);}var o0=$("#a0-page");if(o0)o0.remove();var s0=document.createElement("style");s0.id="a0-page";s0.textContent="@media print{@page{size:"+sz[0]+"mm "+sz[1]+"mm;margin:0}}";bx.innerHTML=sv;document.head.appendChild(s0);
+    var dn=function(){var e=$("#a0-page");if(e)e.remove();bx.textContent="";window.removeEventListener("afterprint",dn);};window.addEventListener("afterprint",dn);
+    try{window.print();}catch(e){dn();toast("Trình duyệt này không mở được hộp thoại in.");}return;}
   if(what==="svg"){saveFile(name+"-A0.svg",new Blob(['<?xml version="1.0" encoding="UTF-8"?>\n'+a0Svg(m,{})],{type:"image/svg+xml"}));return;}
   var box=$("#printbox");if(!box){box=document.createElement("div");box.id="printbox";document.body.appendChild(box);}
   var old=$("#a0-page");if(old)old.remove();var st=document.createElement("style");st.id="a0-page";
@@ -10558,7 +10563,7 @@ function a0Out(kind,what){
   window.addEventListener("afterprint",done);
   try{window.print();}catch(e){done();toast("Trình duyệt này không mở được hộp thoại in. Hãy tải file SVG.");}
 }
-function a0Btns(kind){return '<div class="row"><button type="button" class="btn small" data-act="a0-out" data-k="'+kind+'" data-w="a0">In / lưu PDF khổ A0 (đen trắng)</button><button type="button" class="btn small ghost" data-act="a0-out" data-k="'+kind+'" data-w="svg">Tải file A0 (.svg)</button><button type="button" class="btn small" data-act="a0-out" data-k="'+kind+'" data-w="a4">In ô màu khổ A4 để cắt dán</button></div><p class="hint">Bản A0: trong hộp thoại in chọn "Lưu dưới dạng PDF", khổ giấy để mặc định, rồi gửi file cho tiệm in. Ô màu A4: in màu đúng 100% (không chọn "vừa trang giấy"), cắt theo nét đứt, dán lên ô cùng số trên bản A0.</p>';}
+function a0Btns(kind){return '<div class="row"><button type="button" class="btn small" data-act="a0-out" data-k="'+kind+'" data-w="a0">In / lưu PDF khổ A0 (đen trắng)</button><button type="button" class="btn small ghost" data-act="a0-out" data-k="'+kind+'" data-w="svg">Tải file A0 (.svg)</button><button type="button" class="btn small" data-act="a0-out" data-k="'+kind+'" data-w="a4">In ô màu khổ A4 để cắt dán</button></div>'+(kind==="ktp"?'<div class="row"><button type="button" class="btn small ghost" data-act="a0-out" data-k="ktp" data-w="bl-a0">In layout trắng khổ A0</button><button type="button" class="btn small ghost" data-act="a0-out" data-k="ktp" data-w="bl-a3">In layout trắng khổ A3</button><button type="button" class="btn small ghost" data-act="a0-out" data-k="ktp" data-w="bl-a4">In layout trắng khổ A4</button></div><p class="hint">Layout trắng: chỉ có khung kho, tên line, kệ và số ô; không in mã hàng, lot, tên khu và màu. Dùng để ghi tay khi kiểm kê hoặc xếp lại kho.</p>':'')+'<p class="hint">Bản A0: trong hộp thoại in chọn "Lưu dưới dạng PDF", khổ giấy để mặc định, rồi gửi file cho tiệm in. Ô màu A4: in màu đúng 100% (không chọn "vừa trang giấy"), cắt theo nét đứt, dán lên ô cùng số trên bản A0.</p>';}
 function ktpHits(){var q=normC(ktpQ),o={};if(!q||!ktpMap)return o;Object.keys(ktpMap).forEach(function(k){var c=ktpMap[k];if(!KTP_CELL.test(k))return;if(normC(c.part).indexOf(q)>=0||normC(c.lots).indexOf(q)>=0)o[k]=1;});return o;}
 function viewKtp(){
   if(!ktpSee())return '<section class="card"><h2>Sơ đồ kho thành phẩm</h2><p class="hint">Trang này không dành cho tài khoản công nhân đứng máy.</p></section>';
@@ -10566,7 +10571,7 @@ function viewKtp(){
   var h='<section class="card"><div class="row" style="justify-content:space-between"><h2>Sơ đồ kho thành phẩm / bán thành phẩm</h2>'+(myRole==="QL"?'<button type="button" class="btn small ghost" data-act="ktp-cfg">'+(ktpCfgOpen?"Đóng":"Sửa số line, số pallet, kệ")+'</button>':'')+'</div>'+
     '<p class="hint">Đặt tên khu của khách hàng ở mục <a href="#kho-tp" data-act="ktp-ze"><b>Tên khu của từng line, từng kệ</b></a> bên dưới sơ đồ (hoặc bấm vào ô tên line LA1, LB1, K1… trên sơ đồ). Bấm vào <b>một ô</b> để ghi mã hàng, lot sản xuất, số thùng, quy cách mỗi thùng, xếp chồng mấy tầng. LA là dãy thùng từ A7 tới A10, LB là dãy từ B9 tới B11, K là kệ cuối xưởng.</p>'+(ktpErr?'<p class="note">'+esc(ktpErr)+'</p>':'')+(ktpMap?'':'<p class="hint">Đang tải…</p>');
   if(ktpCfgOpen&&myRole==="QL"){var ci=function(id,lab,v,hi){return '<label class="f">'+lab+'<input id="ktp-'+id+'" type="number" min="1" max="'+hi+'" value="'+v+'"></label>';};
-    h+='<div class="grid">'+ci("la","Số line dãy A7→A10 (LA)",g.la,24)+ci("pa","Số pallet mỗi line LA",g.pa,12)+ci("lb","Số line dãy B9→B11 (LB)",g.lb,24)+ci("pb","Số pallet mỗi line LB",g.pb,12)+ci("kr","Số dãy kệ cuối xưởng (K)",g.kr,6)+ci("kc","Số khoang mỗi dãy kệ",g.kc,12)+ci("kl","Số tầng kệ",g.kl,5)+'<div class="f"><span>&nbsp;</span><button type="button" class="btn" data-act="ktp-cfg-save"'+dis()+'>Lưu bố trí</button></div></div><p class="hint">Giảm số line, số ô không xóa dữ liệu của các ô đã ghi; tăng lại là hiện ra.</p>';}
+    h+='<div class="grid">'+ci("la","Số line dãy A7→A10 (LA)",g.la,24)+ci("pa","Số pallet mỗi line LA",g.pa,12)+'<label class="f">Số line thêm ở A10→A11 (0 = không kẻ)<input id="ktp-la11" type="number" min="0" max="8" value="'+g.la11+'"></label>'+ci("lb","Số line dãy B9→B11 (LB)",g.lb,24)+ci("pb","Số pallet mỗi line LB",g.pb,12)+ci("kr","Số dãy kệ cuối xưởng (K)",g.kr,6)+ci("kc","Số khoang mỗi dãy kệ",g.kc,12)+ci("kl","Số tầng kệ",g.kl,5)+'<div class="f"><span>&nbsp;</span><button type="button" class="btn" data-act="ktp-cfg-save"'+dis()+'>Lưu bố trí</button></div></div><p class="hint">Giảm số line, số ô không xóa dữ liệu của các ô đã ghi; tăng lại là hiện ra.</p>';}
   h+='<div class="grid"><label class="f">Tìm mã hàng hoặc lot sản xuất<input id="ktp-q" value="'+esc(ktpQ)+'" placeholder="CG8-795273 hoặc AM18-261220" autocomplete="off" autocapitalize="characters"></label></div>'+(ktpQ?'<p class="hint">'+Object.keys(hits).length+' ô khớp (viền đỏ): '+esc(Object.keys(hits).sort().join(", "))+'</p>':'')+
     '<div class="scroll" id="ktp-map">'+a0Svg(m,{screen:true,color:true,act:true,fifo:true,minw:ktpZoom,sel:ktpSel,hl:hits})+'</div>';
   if(ktpRowSel){var R=ktpRow(ktpRowSel),d=can?"":" disabled";h+='<div id="ktp-form" class="card" style="margin-top:10px;background:var(--bg,#f6f7f9)"><h3>'+(ktpRowSel.charAt(0)==="K"?"Kệ ":"Line ")+esc(ktpRowSel)+': khu và màu</h3><div class="grid"><label class="f">Tên khu / khách hàng<input id="ktp-rname" maxlength="40" value="'+esc(R.name||"")+'" placeholder="ESTEC · Samsung TV"'+d+'></label><label class="f">Màu<select id="ktp-rcolor"'+d+'><option value="">Không màu</option>'+KTP_PAL.map(function(p,i){return '<option value="'+(i+1)+'"'+(Math.round(num(R.color))===i+1?" selected":"")+'>'+p[0]+'</option>';}).join("")+'</select></label></div><div class="row">'+KTP_PAL.map(function(p){return '<span style="display:inline-block;width:22px;height:14px;border:1px solid #333;background:'+p[1]+'" title="'+p[0]+'"></span>';}).join("")+'</div>'+
@@ -10599,7 +10604,7 @@ document.addEventListener("click",function(e){var t=e.target.closest&&e.target.c
   else if(a==="ktp-row"){ktpRowSel=ktpRowSel===id?"":id;ktpSel="";render();var f2=$("#ktp-form");if(f2&&f2.scrollIntoView)f2.scrollIntoView({block:"nearest"});}
   else if(a==="ktp-close"){ktpSel="";ktpRowSel="";render();}
   else if(a==="ktp-cfg"){ktpCfgOpen=!ktpCfgOpen;render();}
-  else if(a==="ktp-cfg-save"){try{var rec={id:"CFG",kind:"cfg",la:ktpInt("ktp-la","Số line",24),pa:ktpInt("ktp-pa","Số pallet",12),lb:ktpInt("ktp-lb","Số line",24),pb:ktpInt("ktp-pb","Số pallet",12),kr:ktpInt("ktp-kr","Số dãy kệ",6),kc:ktpInt("ktp-kc","Số khoang",12),kl:ktpInt("ktp-kl","Số tầng kệ",5)};if(!(rec.la&&rec.pa&&rec.lb&&rec.pb&&rec.kr&&rec.kc&&rec.kl))throw new Error("Nhập đủ 7 số, nhỏ nhất là 1.");ktpPut(rec,"Đã lưu bố trí kho.").then(function(ok){if(ok){ktpCfgOpen=false;render();}});}catch(er){toast(er.message);}}
+  else if(a==="ktp-cfg-save"){try{var rec={id:"CFG",kind:"cfg",la:ktpInt("ktp-la","Số line",24),pa:ktpInt("ktp-pa","Số pallet",12),la11:Math.max(0,Math.min(8,Math.round(num(($("#ktp-la11")||{}).value))||0)),lb:ktpInt("ktp-lb","Số line",24),pb:ktpInt("ktp-pb","Số pallet",12),kr:ktpInt("ktp-kr","Số dãy kệ",6),kc:ktpInt("ktp-kc","Số khoang",12),kl:ktpInt("ktp-kl","Số tầng kệ",5)};if(!(rec.la&&rec.pa&&rec.lb&&rec.pb&&rec.kr&&rec.kc&&rec.kl))throw new Error("Nhập đủ 7 số, nhỏ nhất là 1.");ktpPut(rec,"Đã lưu bố trí kho.").then(function(ok){if(ok){ktpCfgOpen=false;render();}});}catch(er){toast(er.message);}}
   else if(a==="ktp-row-save"){var n=$("#ktp-rname"),c=$("#ktp-rcolor");ktpPut({id:"D-"+ktpRowSel,kind:"row",name:n?n.value.trim().slice(0,40):"",color:c?Math.round(num(c.value))||0:0},"Đã lưu khu của "+ktpRowSel+".").then(function(ok){if(ok){ktpRowSel="";render();}});}
   else if(a==="ktp-save"){try{var g=function(i){var el=$("#"+i);return el?el.value.trim():"";};var lots=g("ktp-lots").toUpperCase().split(/[\s,;]+/).filter(Boolean);
       var bad=lots.filter(function(l){return !/^[A-Z]{1,8}\d{1,3}-[0-9A-Z]{4,8}$/.test(l);});if(bad.length)throw new Error("Lot không đúng dạng AM18-261220: "+bad.join(", "));
@@ -11482,7 +11487,7 @@ function ktpCellScreen(c){var x=c.x,y=c.y,f=c.on?(KTP_FIFO[c.fifo]||["#8a939e","
   s+=tx(y+fs*1.05+0.6,c.t1,fs,true);(c.ts||[]).slice(0,3).forEach(function(t,i){var fz=Math.max(4.3,Math.min(f2,(c.w-5)/(String(t).length*0.56)));s+=tx(y+fs*1.05+0.6+(i+1)*(f2*1.18),a0Fit(t,c.w-5,fz),fz,i<2);});return s;}
 function ktpLotsHtml(lots){var L=lots.map(function(l){return {l:l,d:ktpLotDate(l)};}).sort(function(a,b){return (a.d||"9")<(b.d||"9")?-1:(a.d||"9")>(b.d||"9")?1:0;}),first=L.length&&L[0].d?L[0].d:"";
   return L.map(function(o){return '<a href="#'+esc(lotHash(o.l))+'">'+esc(o.l)+'</a> '+(o.d?'<span class="hint">'+esc(xntVn(o.d))+'</span>'+(o.d===first&&L.length>1?' <span class="fl f0" style="padding:0 6px;border-radius:9px;font-size:11px">lấy trước</span>':''):'<span class="pill warn">không đọc được ngày từ số lot</span>');}).join("<br>");}
-function ktpRowIds(){var g=ktpCfg(),a=[],i;for(i=1;i<=g.lb;i++)a.push("LB"+i);for(i=1;i<=g.la;i++)a.push("LA"+i);for(i=1;i<=g.kr;i++)a.push("K"+i);return a;}
+function ktpRowIds(){var g=ktpCfg(),a=[],i;for(i=1;i<=g.lb;i++)a.push("LB"+i);for(i=1;i<=g.la+g.la11;i++)a.push("LA"+i);for(i=1;i<=g.kr;i++)a.push("K"+i);return a;}
 function ktpZoneCard(){
   var can=ktpCan(),ids=ktpRowIds(),h='<section class="card" id="ktp-zones"><div class="row" style="justify-content:space-between"><h2>Tên khu của từng line, từng kệ</h2>'+(can&&!ktpZe?'<button type="button" class="btn small" data-act="ktp-ze">Đặt / sửa tên khu</button>':'')+'</div>';
   if(!ktpZe){var named=ids.filter(function(r){return ktpRow(r).name;});
